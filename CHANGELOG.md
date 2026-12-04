@@ -25,6 +25,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `write_svg(file_or_io, g, positions)`: a straight-line drawing as an SVG image,
   by default of `grid_drawing(g)`.
 
+### Fixed
+
+- `grid_drawing` drew the mirror image of its input: the neighbours of every
+  vertex appeared clockwise, against the package convention (counter-clockwise,
+  y up). The x coordinates are now reflected, so a drawing shows each rotation in
+  its stored order. Coordinates differ from earlier versions.
+
 ## [0.2.14] - 2026-12-04
 
 ### Changed (breaking)

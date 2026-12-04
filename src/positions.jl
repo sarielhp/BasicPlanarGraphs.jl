@@ -12,11 +12,6 @@ stored rotation is ignored); `positions[v]` is an `(x, y)` pair of real numbers,
 and a [`GridDrawing`](@ref) is accepted in place of the vector. Runs in
 `O(n + m log Δ)` time, `Δ` the maximum degree.
 
-!!! note
-    [`grid_drawing`](@ref) currently draws the mirror image of its input embedding,
-    so reading a drawing back gives every rotation reversed: the same embedding up to
-    reflection (`==` holds), with clockwise and counter-clockwise exchanged.
-
 This is the natural way in for data that comes with coordinates, such as road
 networks and meshes, where the drawing already fixes the embedding.
 

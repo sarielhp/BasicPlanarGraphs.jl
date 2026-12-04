@@ -32,12 +32,8 @@ same_cycle(x, y) =
             e = embedding_from_positions(g.graph, coordinates(d))
             @test e == g
             @test embedding_from_positions(g, d) == g
-            # A drawing fixes the orientation globally: every rotation is preserved,
-            # or every one is reversed (grid_drawing draws the mirror image).
-            hubs = [v for v in vertices(g) if degree(g, v) >= 3]
-            kept = [same_cycle(rotation(g)[v], rotation(e)[v]) for v in hubs]
-            flipped = [same_cycle(reverse(rotation(g)[v]), rotation(e)[v]) for v in hubs]
-            @test all(kept) || all(flipped)
+            # Not only up to reflection: every rotation keeps its orientation.
+            @test all(same_cycle(rotation(g)[v], rotation(e)[v]) for v in vertices(g))
         end
     end
 

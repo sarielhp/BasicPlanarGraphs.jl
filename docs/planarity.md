@@ -185,10 +185,8 @@ geometric one: `K4` drawn as a square with both diagonals is rejected, while a
 4-cycle drawn as a bowtie is accepted, because every rotation of a cycle is
 planar.
 
-`grid_drawing` currently draws the mirror image of its input embedding, so reading
-its coordinates back with `embedding_from_positions` gives every rotation
-reversed: the same embedding up to reflection (`==` holds), but clockwise where the
-input was counter-clockwise.
+Reading the coordinates of a [`grid_drawing`](drawing.md) back gives the input
+embedding, every rotation in the same counter-clockwise order.
 
 ## What is not checked
 

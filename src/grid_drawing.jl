@@ -174,7 +174,11 @@ function _fpp_coordinates(h::DartGraph)
         throw(ArgumentError("cannot draw on a grid: the outer face is not a triangle"))
 
     sh = _shelling_order(h, e12, e2n, en1)
-    return _fpp_place(h, sh.num, sh.e_wp, sh.e_wq)
+    x, y = _fpp_place(h, sh.num, sh.e_wp, sh.e_wq)
+    # The placement reads the rotations clockwise; reflecting x makes the drawing
+    # counter-clockwise with y up, the package convention.
+    xmax = maximum(x)
+    return [xmax - xi for xi in x], y
 end
 
 # A linked list of vertices that may be peeled off next. The shelling order
