@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.13] - 2026-12-03
+
 ### Changed
 
 - `is_planar_linear` and `planar_embedding` (`src/planarity.jl`): replaced
@@ -347,7 +349,8 @@ First release.
 - `Graphs` compatibility raised to `1.15`, the first release with
   `Graphs.is_planar`.
 
-[Unreleased]: https://github.com/sarielhp/BasicPlanarGraphs.jl/compare/v0.2.12...HEAD
+[Unreleased]: https://github.com/sarielhp/BasicPlanarGraphs.jl/compare/v0.2.13...HEAD
+[0.2.13]: https://github.com/sarielhp/BasicPlanarGraphs.jl/releases/tag/v0.2.13
 [0.2.12]: https://github.com/sarielhp/BasicPlanarGraphs.jl/releases/tag/v0.2.12
 [0.2.11]: https://github.com/sarielhp/BasicPlanarGraphs.jl/releases/tag/v0.2.11
 [0.2.10]: https://github.com/sarielhp/BasicPlanarGraphs.jl/releases/tag/v0.2.10
