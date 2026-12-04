@@ -22,6 +22,10 @@ include("helpers.jl")
     include("coloring_test.jl")
     include("edits_test.jl")
     include("r_division_test.jl")
+    include("blocks_test.jl")
+    include("kuratowski_test.jl")
+    include("positions_test.jl")
+    include("svg_test.jl")
 
     @testset "Aqua" begin
         Aqua.test_all(BasicPlanarGraphs)

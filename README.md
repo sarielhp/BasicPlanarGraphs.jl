@@ -43,9 +43,9 @@ Full documentation lives in [`docs/`](docs/README.md), also published as a
 
 | Page | Contents |
 |---|---|
-| [Embedding](docs/embedding.md) | `PlanarGraph` (`<: AbstractGraph`), rotation systems, faces, duality, Euler's formula, in-place edits, the dart core |
-| [Planarity and embedding](docs/planarity.md) | `is_planar_linear`, `planar_embedding`, the Left-Right test, what an embedding guarantees |
-| [Grid drawing](docs/drawing.md) | `grid_drawing`, `GridDrawing`, grid-size bounds, the Fraysseix–Pach–Pollack placement |
+| [Embedding](docs/embedding.md) | `PlanarGraph` (`<: AbstractGraph`), rotation systems, faces, duality, Euler's formula, in-place edits, biconnected blocks, the dart core |
+| [Planarity and embedding](docs/planarity.md) | `is_planar_linear`, `planar_embedding`, `kuratowski_subgraph` certificates, `embedding_from_positions`, the Left-Right test |
+| [Grid drawing](docs/drawing.md) | `grid_drawing`, `GridDrawing`, grid-size bounds, the Fraysseix–Pach–Pollack placement, `write_svg` |
 | [Separator](docs/separator.md) | guarantees, weighted/unweighted Lipton–Tarjan stages, pruning, disconnected inputs, complexity |
 | [r-division](docs/r_division.md) | `r_division`, regions of at most `r` vertices with boundaries of `O(sqrt r)` vertices |
 | [Hierarchy and simplification](docs/hierarchy.md) | `separator_hierarchy`, `child_containing`, `simplify_embedding`, `simplify_embedding_sparse` |
@@ -140,7 +140,14 @@ system — or recomputes one for a stored rotation that is not an embedding:
 ```julia
 is_planar_linear(complete_graph(5))                # false
 e = planar_embedding(smallgraph(:dodecahedral))    # 20 vertices, 12 faces
+kuratowski_subgraph(smallgraph(:petersen))         # KuratowskiSubgraph(:K33, 12 edges)
 ```
+
+A non-planar graph comes with a certificate, `kuratowski_subgraph` (a minimal
+`K5` or `K3,3` subdivision); a graph with coordinates gets its embedding from
+`embedding_from_positions`; `planar_blocks` splits an embedded graph into its
+biconnected blocks, each keeping its embedding; and `write_svg` writes a drawing
+as an SVG image.
 
 `grid_drawing` draws an embedding in straight lines on an integer grid of area
 `O(n) × O(n)` — at most `2(n-2)` wide and `n-2` high for a connected graph — and

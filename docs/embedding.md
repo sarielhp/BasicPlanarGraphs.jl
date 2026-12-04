@@ -211,6 +211,27 @@ input graph's `twin` array without re-sorting. `PlanarGraph(g::DartGraph)` and
 conversion is linear and validates what the public type guarantees (no parallel
 edges).
 
+## Biconnected blocks
+
+`planar_blocks(g)` splits a `PlanarGraph` into its biconnected components and
+keeps the embedding: each block is a `PlanarGraph` on its own vertices `1:k`,
+whose rotation is the rotation of `g` restricted to the block's edges, in the
+same cyclic order. A restriction of a planar embedding is planar, so the blocks
+of an embedded graph are embedded graphs.
+
+```julia
+g = planar_graph([[2, 3], [3, 1], [1, 2, 4], [3]])   # a triangle with a pendant edge
+d = planar_blocks(g)                                  # BlockDecomposition(2 blocks, 1 cut vertices)
+d.blocks[2], d.vertex_maps[2]                         # the triangle and its vertices [1, 2, 3]
+d.cut_vertices                                        # [3]
+d.isolated                                            # vertices of degree 0, in no block
+```
+
+Every edge is in exactly one block (a bridge is a block with one edge). The DFS
+runs on an explicit stack, so a path of a million vertices is fine, which
+`Graphs.biconnected_components` (recursive) is not. A `SimpleGraph` is embedded
+first with `planar_embedding` and must be planar. Time `O(n + m log Δ)`.
+
 ## Complexity
 
 Every embedding query is linear in `n + m`:
@@ -222,6 +243,7 @@ Every embedding query is linear in `n + m`:
 | `is_planar_embedding` | `O(n + m)` | `O(n + m)` |
 | `dual` | `O(n + m)` | `O(n + m)` |
 | `triangulate` | `O(n + m)` expected | `O(n + m)` |
+| `planar_blocks` | `O(n + m log Δ)` | `O(n + m)` |
 
 `triangulate` clips repeated vertices, cuts each simple face with a ladder (and
 a slanted ladder where rungs are blocked), and checks existing edges in a

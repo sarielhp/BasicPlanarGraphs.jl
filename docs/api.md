@@ -119,6 +119,44 @@ For a `PlanarGraph` whose stored rotation is already a planar embedding the
 argument itself is returned; otherwise the embedding is recomputed from the
 underlying graph, which repairs a rotation system that came from a file.
 
+### `kuratowski_subgraph(g) -> Union{KuratowskiSubgraph, Nothing}`
+
+`nothing` for a planar `g`; otherwise a minimal subdivision of `K5` or `K3,3`
+contained in `g`, which proves non-planarity. Accepts a `SimpleGraph` or a
+`PlanarGraph` (stored rotation ignored). One linear test when planar; otherwise
+repeated tests, worst case quadratic. See
+[Planarity and embedding](planarity.md#certificates-of-non-planarity).
+
+### `KuratowskiSubgraph{T}`
+
+Fields `kind` (`:K5` or `:K33`), `edges` (`Vector{Graphs.SimpleEdge{T}}`, sorted,
+input numbering) and `branch_vertices` (the five vertices of degree 4 or six of
+degree 3, increasing).
+
+### `embedding_from_positions(g, positions; check = true) -> PlanarGraph`
+
+The embedding of `g` given by a straight-line drawing: neighbours sorted
+counter-clockwise (y up) around each vertex. `positions` is a vector of `(x, y)`
+real pairs or a `GridDrawing`; `g` a `SimpleGraph` or `PlanarGraph`. Exact for
+integer and rational coordinates. `ArgumentError` for a wrong length, a
+non-finite coordinate, adjacent vertices at one point, two edges in the same
+direction, or (with `check`) a rotation that fails Euler's formula.
+`O(n + m log Δ)`.
+
+## Blocks
+
+### `planar_blocks(g) -> BlockDecomposition`
+
+The biconnected components of a `PlanarGraph` (or a planar `SimpleGraph`, which
+is embedded first; `ArgumentError` otherwise), each keeping the restricted
+embedding. Iterative, `O(n + m log Δ)`. See [Embedding](embedding.md#biconnected-blocks).
+
+### `BlockDecomposition{T}`
+
+Fields `blocks` (`Vector{PlanarGraph{T}}`, vertices `1:k`), `vertex_maps`
+(`vertex_maps[b][i]` is the input vertex of block vertex `i`), `cut_vertices`
+(increasing) and `isolated` (degree-0 vertices).
+
 ## Triangulation
 
 ### `triangulate(g) -> typeof(g)`
@@ -279,6 +317,14 @@ The positions of all vertices, indexed by vertex label.
 Dimensions of the bounding box: every coordinate satisfies
 `0 <= x <= width(d)` and `0 <= y <= height(d)`.
 
+### `write_svg(file_or_io, g, positions = coordinates(grid_drawing(g)); kwargs...)`
+
+A straight-line drawing of `g` as SVG: edges as segments, vertices as discs,
+y flipped to SVG's downward axis. Keywords `scale = 20`, `margin = 10`,
+`radius = 3`, `labels = false`, `stroke = "black"`, `fill = "black"`.
+`ArgumentError` for a wrong number of positions, non-finite coordinates or
+out-of-range keywords. Returns `nothing`. See [Grid drawing](drawing.md#rendering).
+
 ## Generators
 
 ### `planar_path(n) -> PlanarGraph`
@@ -355,7 +401,11 @@ vertex type of the graph.
 | `is_planar_linear` | decision | `Bool` |
 | `is_planar` | decision (`Graphs.jl`) | `Bool` |
 | `planar_embedding` | algorithm | `PlanarGraph` or `nothing` |
+| `kuratowski_subgraph`, `KuratowskiSubgraph` | certificate / result | `KuratowskiSubgraph` or `nothing` |
+| `embedding_from_positions` | constructor from coordinates | `PlanarGraph` |
+| `planar_blocks`, `BlockDecomposition` | algorithm / result | `BlockDecomposition` |
 | `grid_drawing`, `GridDrawing` | drawing | `GridDrawing` |
+| `write_svg` | drawing output | `nothing` |
 | `coordinates`, `width`, `height` | drawing query (public, not exported) | positions and bounding box |
 | `dual` | operation | `PlanarGraph` |
 | `triangulate` | operation | `PlanarGraph` |

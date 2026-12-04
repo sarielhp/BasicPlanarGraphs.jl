@@ -120,6 +120,76 @@ linear pass over vertices and edges, which is why the example program in
 The construction follows the reference implementation in
 [NetworkX](https://networkx.org/documentation/stable/reference/algorithms/planarity.html).
 
+## Certificates of non-planarity
+
+`is_planar_linear` answers yes or no. When the answer is no,
+`kuratowski_subgraph(g)` returns the proof: a subdivision of `K5` or `K3,3`
+inside `g` (Kuratowski's theorem says one always exists).
+
+```julia
+k = kuratowski_subgraph(smallgraph(:petersen))
+k.kind                 # :K33
+k.edges                # the subdivision, edges of the input
+k.branch_vertices      # the six vertices of K3,3, in input numbering
+kuratowski_subgraph(planar_grid(4, 4)) === nothing   # planar: no certificate
+```
+
+The certificate is *minimal*: deleting any one of its edges leaves a planar
+graph. It is not necessarily the smallest Kuratowski subgraph of `g`.
+
+It is found by repeated planarity tests, not by the linear-time extraction of
+Boyer and Myrvold:
+
+1. the shortest non-planar prefix of the edge list (galloping, then bisection);
+   its last edge is in every certificate inside the prefix;
+2. the biconnected block of the prefix through that edge, with every chain
+   through degree-2 vertices replaced by a single edge (neither step changes
+   planarity, and a long subdivided path costs nothing);
+3. deletion of runs of edges whose length halves from pass to pass, keeping a
+   deletion when the rest stays non-planar and reducing again (block, chains)
+   after each pass; the last pass, one edge at a time, leaves a minimal set.
+
+| Input | Certificate | Time |
+|---|---|---|
+| random triangulation, `n = 10^5`, plus one edge | about 15 edges | about 2 s |
+| `K5` with every edge a path of `10^4` edges | 10^5 edges | about 1 s |
+| `150 × 150` grid plus both corner diagonals | about 6 000 edges | about 10 s |
+| `300 × 300` grid plus both corner diagonals | about 25 000 edges | about 2 min |
+
+The planar case costs one linear test. The worst case is quadratic: a large
+graph whose certificate is long and runs through vertices of degree at least
+three, as in the grids above.
+
+## Embeddings from coordinates
+
+Data that comes with coordinates (road networks, meshes, the output of a
+drawing) already carries its embedding. `embedding_from_positions(g, positions)`
+reads it off: the rotation of `v` is its neighbours sorted counter-clockwise by
+the direction of their edge, with y growing upwards.
+
+```julia
+g = planar_grid(3, 4).graph
+pos = [(c, -r) for r in 1:3 for c in 1:4]     # rows grow downwards
+embedding_from_positions(g, pos) == planar_grid(3, 4)   # true
+```
+
+Integer and rational coordinates are compared exactly (integers are widened, so
+the cross products cannot overflow); floating-point ones in floating point. Two
+adjacent vertices at the same point, and two edges leaving a vertex in the same
+direction, are rejected with an `ArgumentError`. The time is
+`O(n + m log Δ)`, `Δ` the maximum degree.
+
+By default the result must satisfy Euler's formula (`check = true`). That is
+what a crossing-free drawing gives, but it is a combinatorial test, not a
+geometric one: `K4` drawn as a square with both diagonals is rejected, while a
+4-cycle drawn as a bowtie is accepted, because every rotation of a cycle is
+planar.
+
+`grid_drawing` currently draws the mirror image of its input embedding, so reading
+its coordinates back with `embedding_from_positions` gives every rotation
+reversed: the same embedding up to reflection (`==` holds), but clockwise where the
+input was counter-clockwise.
+
 ## What is not checked
 
 The embedding is *combinatorial*: it fixes the cyclic order of the neighbours at

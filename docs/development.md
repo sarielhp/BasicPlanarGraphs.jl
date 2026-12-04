@@ -53,6 +53,10 @@ its generators.
 | `coloring_test.jl` | proper 5-colorings checked edge by edge on the icosahedron, triangulations, thinned and disconnected graphs, tiny and `Int32` graphs, `K6`/`K8` rejected, running time |
 | `edits_test.jl` | `delete_edge!`, `contract_edge!` (against plain edge-list contraction) and `add_edge_in_face!` (every pair of corners of small graphs), and the `Graphs.jl` algorithms on a `PlanarGraph` |
 | `r_division_test.jl` | the guarantees of `r_division` on structured, random, sparse, hub and disconnected graphs, the boundary phase forced on a fully shared piece, running time |
+| `blocks_test.jl` | `planar_blocks` against `Graphs.biconnected_components` and `articulation`, restricted rotations in cyclic order, isolated vertices, a path of a million vertices |
+| `kuratowski_test.jl` | `kuratowski_subgraph` on planar graphs, `K5`, `K3,3`, named non-planar graphs, long subdivisions, random non-planar graphs and a grid with crossing diagonals: subgraph, branch structure, non-planarity and minimality |
+| `positions_test.jl` | `embedding_from_positions`: counter-clockwise orientation, round trips through `grid_drawing`, integer/float/rational/big coordinates, rejected drawings |
+| `svg_test.jl` | `write_svg`: element counts, coordinates and the y flip, file output, attribute escaping, errors |
 | `graph_io_test.jl` | round trips for embedded and bare graphs, the file format, isolated vertices and empty graphs, every rejected input |
 | `scaling_test.jl` | quadrupling `n` does not blow up the running time (generous factor for loaded machines) |
 

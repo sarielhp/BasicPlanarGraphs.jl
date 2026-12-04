@@ -16,9 +16,9 @@ for what that means in practice.
 
 | Page | What it covers |
 |---|---|
-| [Embedding](embedding.md) | The `PlanarGraph` type, rotation systems, faces, duality, Euler's formula, and the dart core underneath. |
-| [Planarity and embedding](planarity.md) | `is_planar_linear`, `planar_embedding`, what an embedding guarantees, and the Left-Right test behind both. |
-| [Grid drawing](drawing.md) | `grid_drawing`, the `GridDrawing` type, the grid-size bounds, and the Fraysseix–Pach–Pollack placement. |
+| [Embedding](embedding.md) | The `PlanarGraph` type, rotation systems, faces, duality, Euler's formula, biconnected blocks (`planar_blocks`), and the dart core underneath. |
+| [Planarity and embedding](planarity.md) | `is_planar_linear`, `planar_embedding`, non-planarity certificates (`kuratowski_subgraph`), embeddings from coordinates (`embedding_from_positions`), and the Left-Right test. |
+| [Grid drawing](drawing.md) | `grid_drawing`, the `GridDrawing` type, the grid-size bounds, the Fraysseix–Pach–Pollack placement, and SVG output (`write_svg`). |
 | [Separator](separator.md) | What `separator` guarantees, the Lipton–Tarjan stages, pruning, disconnected inputs, and complexity. |
 | [Cycle separator](cycle_separator.md) | `cycle_separator` and `cycle_sides`: the balanced closed walk, the left/right convention, the phases, and lifting a triangulation's cycle to the input. |
 | [r-division](r_division.md) | `r_division`: regions of at most `r` vertices with small boundaries, its guarantees and cost. |

@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `kuratowski_subgraph(g)` and `KuratowskiSubgraph`: a minimal subdivision of `K5`
+  or `K3,3` certifying that `g` is not planar (`nothing` when it is). Found by
+  repeated planarity tests (shortest non-planar prefix, its block, degree-2
+  smoothing, chunk deletion); quadratic in the worst case, measured costs in
+  `docs/planarity.md`.
+- `embedding_from_positions(g, positions)`: the embedding of a straight-line
+  drawing, neighbours sorted counter-clockwise with exact comparisons for integer
+  and rational coordinates; rejects coincident adjacent vertices, overlapping
+  edges and (by default) rotations that fail Euler's formula.
+- `planar_blocks(g)` and `BlockDecomposition`: biconnected components that keep
+  the embedding, with vertex maps, cut vertices and isolated vertices. Iterative,
+  so it handles a path of a million vertices, where
+  `Graphs.biconnected_components` overflows the stack.
+- `write_svg(file_or_io, g, positions)`: a straight-line drawing as an SVG image,
+  by default of `grid_drawing(g)`.
+
 ## [0.2.14] - 2026-12-04
 
 ### Changed (breaking)

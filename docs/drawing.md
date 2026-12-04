@@ -118,3 +118,16 @@ end
 
 Y coordinates grow downwards in most plotting packages and upwards in this grid;
 flip the sign of `y` when the orientation matters.
+
+For a quick look there is `write_svg`, which writes the segments and vertex
+discs as an SVG image (flipping `y` for you):
+
+```julia
+write_svg("grid.svg", planar_grid(4, 5); labels = true)
+write_svg("road.svg", g, positions; scale = 1, radius = 0)   # any positions
+```
+
+It takes the drawing's coordinates by default and any `(x, y)` positions
+otherwise, such as those an embedding was read from with
+`embedding_from_positions`; it does not check for crossings. Keywords: `scale`,
+`margin`, `radius` (0 for no discs), `labels`, `stroke`, `fill`.
