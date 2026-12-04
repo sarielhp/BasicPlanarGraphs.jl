@@ -217,7 +217,7 @@ function count_components(g::DartGraph)
         seen[s] = true
         while !isempty(stack)
             v = pop!(stack)
-            for d in darts_of(g, v)
+            for d in incident_darts(g, v)
                 w = g.head[d]
                 if !seen[w]
                     seen[w] = true
@@ -252,7 +252,7 @@ function bfs_tree(g::DartGraph, roots; keep = nothing)
     while head <= length(queue)
         v = queue[head]
         head += 1
-        for d in darts_of(g, v)
+        for d in incident_darts(g, v)
             w = g.head[d]
             depth[w] == -1 || continue
             keep === nothing || keep[w] || continue
@@ -298,15 +298,17 @@ unchanged and the rotation system inherited from `g`.
 """
 function restrict(g::DartGraph, keep::AbstractVector{Bool})
     h = DartGraph(g.n)
+    dart_map = zeros(Int, ndarts(g))
     for v = 1:g.n
         keep[v] || continue
         anchor = 0
-        for d in darts_of(g, v)
+        for d in incident_darts(g, v)
             keep[g.head[d]] || continue
             anchor = add_dart!(h, v, g.head[d], anchor)
+            dart_map[d] = anchor
         end
     end
-    _match_pending_twins!(h)
+    _link_mapped_twins!(h, g, dart_map)
     return h
 end
 
@@ -323,35 +325,76 @@ function induced(g::DartGraph, keep::AbstractVector{Bool})
         index[v] = i
     end
     h = DartGraph(length(ids))
+    dart_map = zeros(Int, ndarts(g))
     for (i, v) in enumerate(ids)
         anchor = 0
-        for d in darts_of(g, v)
+        for d in incident_darts(g, v)
             w = g.head[d]
             keep[w] || continue
             anchor = add_dart!(h, i, index[w], anchor)
+            dart_map[d] = anchor
         end
     end
-    _match_pending_twins!(h)
+    _link_mapped_twins!(h, g, dart_map)
     return h, ids
 end
 
 # The embedded graph induced by the vertices `ids` of `g`, a union of components
-# of `g`, so that every neighbour of a vertex in `ids` is in `ids`. `index` is a
-# scratch vector of length `g.n`; it is overwritten at the positions in `ids`.
+# of `g`, so that every neighbour of a vertex in `ids` is in `ids`. `index` and
+# `dart_map` are scratch vectors of length `g.n` and `ndarts(g)`; only entries
+# belonging to `ids` are touched, and `dart_map` is cleared back to 0 on return.
 # The work is proportional to the size of `ids` and its darts.
-function _component_graph(g::DartGraph, ids::Vector{Int}, index::Vector{Int})
+function _component_graph(
+    g::DartGraph,
+    ids::Vector{Int},
+    index::Vector{Int},
+    dart_map::Vector{Int} = zeros(Int, ndarts(g)),
+)
     for (i, v) in enumerate(ids)
         index[v] = i
     end
     h = DartGraph(length(ids))
     for (i, v) in enumerate(ids)
         anchor = 0
-        for d in darts_of(g, v)
+        for d in incident_darts(g, v)
             anchor = add_dart!(h, i, index[g.head[d]], anchor)
+            dart_map[d] = anchor
         end
     end
-    _match_pending_twins!(h)
+    _link_component_twins!(h, g, ids, dart_map)
     return h
+end
+
+function _link_mapped_twins!(h::DartGraph, g::DartGraph, dart_map::Vector{Int})
+    for d in eachindex(dart_map)
+        nd = dart_map[d]
+        nd == 0 && continue
+        _assign_twin!(h, g, d, nd, dart_map)
+    end
+    return h
+end
+
+function _link_component_twins!(
+    h::DartGraph,
+    g::DartGraph,
+    ids::Vector{Int},
+    dart_map::Vector{Int},
+)
+    for v in ids, d in incident_darts(g, v)
+        _assign_twin!(h, g, d, dart_map[d], dart_map)
+    end
+    for v in ids, d in incident_darts(g, v)
+        dart_map[d] = 0
+    end
+    return h
+end
+
+function _assign_twin!(h::DartGraph, g::DartGraph, d::Int, nd::Int, dart_map::Vector{Int})
+    t = g.twin[d]
+    nt = t == 0 ? 0 : dart_map[t]
+    nt == 0 && throw(ArgumentError("inconsistent rotation system"))
+    h.twin[nd] = nt
+    return nothing
 end
 
 # Pair up darts of `h` that were created without twins. Rotations built by
@@ -442,7 +485,7 @@ function component_labels(g::DartGraph)
         label[s] = current
         while !isempty(stack)
             v = pop!(stack)
-            for d in darts_of(g, v)
+            for d in incident_darts(g, v)
                 w = g.head[d]
                 if label[w] == 0
                     label[w] = current
@@ -466,7 +509,7 @@ function components_without(g::DartGraph, removed::AbstractVector{Bool})
         while !isempty(stack)
             v = pop!(stack)
             push!(comp, v)
-            for d in darts_of(g, v)
+            for d in incident_darts(g, v)
                 w = g.head[d]
                 (seen[w] || removed[w]) && continue
                 seen[w] = true

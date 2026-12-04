@@ -99,13 +99,14 @@ function _grid_drawing(dg::DartGraph)
     label, ncomps = component_labels(dg)
     members = _group_by_label(label, ncomps)
     index = zeros(Int, n)
+    dart_map = zeros(Int, ndarts(dg))
     offset = 0
     for ids in members
         if length(ids) <= 2
             offset = _place_trivial_component!(x, y, ids, offset)
             continue
         end
-        placed = _triangulate_component(_component_graph(dg, ids, index))
+        placed = _triangulate_component(_component_graph(dg, ids, index, dart_map))
         cx, cy = _fpp_coordinates(placed)
         minx, miny = minimum(cx), minimum(cy)
         for (i, v) in enumerate(ids)
