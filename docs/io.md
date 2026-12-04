@@ -15,7 +15,7 @@ s = read_graph("grid.txt")          # SimpleGraph, the same edges
 ```
 
 Both functions also take an `IO` as their first argument, so they work with
-`IOBuffer`, pipes, and [`Base.open`](@ref).
+`IOBuffer`, pipes, and `open`.
 
 | Call | Writes | Reads |
 |---|---|---|

@@ -6,6 +6,7 @@ its vertices such that straight segments between adjacent vertices never cross.
 
 ```julia
 using Graphs, BasicPlanarGraphs
+using BasicPlanarGraphs: coordinates, width, height   # public, not exported
 
 d = grid_drawing(planar_wheel(8))
 d                     # GridDrawing(9 vertices, 14x7 grid)
@@ -21,6 +22,10 @@ coordinates(d)[1:3]   # [(0, 0), (14, 0), (7, 7)]
 `d[v]` is the position of vertex `v` as a tuple, `coordinates(d)` the whole
 vector of positions in vertex order, `length(d)` the number of vertices, and
 [`width`](api.md) and [`height`](api.md) the dimensions of the bounding box.
+`coordinates`, `width` and `height` are public but not exported, because the
+names are generic enough to clash with other packages: write
+`BasicPlanarGraphs.width(d)`, import them as above, or read the fields `d.width`
+and `d.height`.
 
 ## What the drawing guarantees
 

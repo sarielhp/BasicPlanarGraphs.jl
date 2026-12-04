@@ -127,6 +127,22 @@ julia --project=. benchmark/run.jl                  # full survey
 julia --project=. benchmark/run.jl --suite=phases   # internals of separator
 ```
 
+## Documentation site
+
+The pages in `docs/` are plain markdown and read as-is on GitHub. `docs/make.jl`
+also builds them into a Documenter site: it copies them into `docs/staging/`
+(git-ignored), makes `README.md` the index, and adds a page with every exported
+docstring. The build fails on a broken cross-reference or an exported name without
+a docstring.
+
+```bash
+julia --project=docs -e 'using Pkg; Pkg.instantiate()'   # once
+julia --project=docs docs/make.jl                        # HTML in docs/build/
+```
+
+`.github/workflows/docs.yml` runs the same build on CI and deploys to GitHub Pages
+(`gh-pages` branch) from `main` and from `v*` tags.
+
 ## Releases
 
 A release is a Git tag plus a GitHub Release object whose notes are the
@@ -158,7 +174,9 @@ creates a tag, a GitHub release, or a registry entry.
 
 `.github/workflows/ci.yml` runs `Pkg.test()` through
 `julia-actions/julia-runtest` on Linux (x64) for Julia 1.10 and the latest
-release, with coverage from the latest-release job.
+release, with coverage from the latest-release job. `docs.yml` builds and
+deploys the documentation site; `CompatHelper.yml` runs weekly and opens a pull
+request when a dependency outgrows the `[compat]` bounds.
 
 CI is fire-and-forget: pushing does not wait for the run.
 

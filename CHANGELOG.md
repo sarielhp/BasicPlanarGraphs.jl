@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- `coordinates`, `width` and `height` (`GridDrawing` queries) are no longer
+  exported, since the names are generic enough to clash with other packages.
+  They stay public API (`public` on Julia 1.11+): call
+  `BasicPlanarGraphs.width(d)` or `using BasicPlanarGraphs: coordinates, width,
+  height`.
+
+### Documentation
+
+- Documenter.jl site built from the existing `docs/*.md` pages (`docs/make.jl`,
+  `docs/Project.toml`), with a generated page of every exported docstring, and a
+  `docs.yml` workflow that deploys it to GitHub Pages.
+- Replaced two `(@ref)` links that GitHub cannot resolve (`docs/api.md`,
+  `docs/io.md`).
+
+### Infrastructure
+
+- `CompatHelper.yml` workflow: weekly compat-bump pull requests for the package and
+  the docs environment.
+- `Project.toml` `authors` now carries the full name.
+- Retired `plans/add.md` (every planned item but the "smaller items" list is done)
+  to the git-ignored `archive/`.
+
 ## [0.2.13] - 2026-12-03
 
 ### Changed

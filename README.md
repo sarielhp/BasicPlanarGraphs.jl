@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/sarielhp/BasicPlanarGraphs.jl/actions/workflows/ci.yml/badge.svg)](https://github.com/sarielhp/BasicPlanarGraphs.jl/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/sarielhp/BasicPlanarGraphs.jl/graph/badge.svg)](https://codecov.io/gh/sarielhp/BasicPlanarGraphs.jl)
+[![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://sarielhp.github.io/BasicPlanarGraphs.jl/dev/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Planar graphs with an abstract embedding (a rotation system): linear-time
@@ -37,7 +38,8 @@ AI is the one that typed it.
 
 ## Documentation
 
-Full documentation lives in [`docs/`](docs/README.md):
+Full documentation lives in [`docs/`](docs/README.md), also published as a
+[website](https://sarielhp.github.io/BasicPlanarGraphs.jl/dev/):
 
 | Page | Contents |
 |---|---|

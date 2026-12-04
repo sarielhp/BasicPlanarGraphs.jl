@@ -27,7 +27,14 @@ export planar_path, planar_cycle, planar_grid, planar_wheel, random_triangulatio
 export write_planar_graph, read_planar_graph, write_graph, read_graph
 export is_planar, is_planar_linear, planar_embedding
 export five_coloring, is_proper_coloring
-export grid_drawing, GridDrawing, coordinates, width, height
+export grid_drawing, GridDrawing
+
+# Public API that is not exported: these names are generic enough to clash with
+# other packages, so callers write `BasicPlanarGraphs.width(d)` or import them
+# explicitly. `public` is Julia 1.11+ syntax, hence the guard for 1.10.
+@static if VERSION >= v"1.11.0-DEV.469"
+    eval(Meta.parse("public coordinates, width, height"))
+end
 
 include("embedded.jl")
 include("planar_graph.jl")

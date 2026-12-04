@@ -210,7 +210,7 @@ incidence IDs `at_u` in `rotations[u]` and `at_v` in `rotations[v]`.
 Remove self-loops and keep the edge with minimum `min(at_u, at_v)` per
 unordered vertex pair, filtering `rotations` without reordering. Returns
 `SimplifiedEmbedding(neighbors, incidences)` (`neighbors` feeds
-[`separator_hierarchy`](@ref)). Dense version uses counting sorts in
+[`separator_hierarchy`](hierarchy.md)). Dense version uses counting sorts in
 `O(n + m + U)` time and space; sparse version uses merge sort and binary search
 in `O(n + m log(m + 2))` time and `O(n + m)` space. Malformed inputs throw
 `ArgumentError`. See [Hierarchy and simplification](hierarchy.md).
@@ -265,6 +265,10 @@ The result of `grid_drawing`: the coordinates and the bounding box.
 `d[v]` and `coordinates(d)` throw the usual `BoundsError` for a vertex outside
 `1:nv`. The fields `d.x`, `d.y`, `d.width` and `d.height` hold the same data; the
 queries are the supported interface.
+
+`coordinates`, `width` and `height` are **public but not exported** (declared
+`public` on Julia 1.11 and later): call them qualified, `BasicPlanarGraphs.width(d)`,
+or bring them in with `using BasicPlanarGraphs: coordinates, width, height`.
 
 ### `coordinates(d::GridDrawing) -> Vector{Tuple{Int,Int}}`
 
@@ -352,7 +356,7 @@ vertex type of the graph.
 | `is_planar` | decision (`Graphs.jl`) | `Bool` |
 | `planar_embedding` | algorithm | `PlanarGraph` or `nothing` |
 | `grid_drawing`, `GridDrawing` | drawing | `GridDrawing` |
-| `coordinates`, `width`, `height` | drawing query | positions and bounding box |
+| `coordinates`, `width`, `height` | drawing query (public, not exported) | positions and bounding box |
 | `dual` | operation | `PlanarGraph` |
 | `triangulate` | operation | `PlanarGraph` |
 | `delete_edge!`, `contract_edge!`, `add_edge_in_face!` | edit | `PlanarGraph` (same object) |

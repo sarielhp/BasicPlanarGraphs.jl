@@ -1,5 +1,7 @@
 # Straight-line grid drawings: no crossings, integer coordinates, linear area.
 
+using BasicPlanarGraphs: coordinates, height, width
+
 _orientation(a, b, c) = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1])
 
 # `p` lies on the closed segment `a`-`b`.
@@ -222,4 +224,15 @@ drawing_problem(g::PlanarGraph, d::GridDrawing) = drawing_problem(g.graph, d)
         d = grid_drawing(broken)
         @test drawing_problem(broken, d) === nothing
     end
+end
+
+@testset "drawing accessors are public, not exported" begin
+    for name in (:coordinates, :width, :height)
+        @test !Base.isexported(BasicPlanarGraphs, name)
+        @static if VERSION >= v"1.11.0-DEV.469"
+            @test Base.ispublic(BasicPlanarGraphs, name)
+        end
+    end
+    @test Base.isexported(BasicPlanarGraphs, :grid_drawing)
+    @test Base.isexported(BasicPlanarGraphs, :GridDrawing)
 end

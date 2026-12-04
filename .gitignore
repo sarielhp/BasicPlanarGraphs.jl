@@ -10,6 +10,7 @@ Manifest.toml
 /deps/build.log
 /deps/deps.jl
 /docs/build/
+/docs/staging/
 
 # Julia: local scratch
 /scratch/
@@ -38,3 +39,6 @@ reviews/logs/
 .bws/.write.lock
 .bws/config.jsonc.bak
 .bws/tmp/
+
+# Retired internal notes (kept locally, not published)
+/archive/

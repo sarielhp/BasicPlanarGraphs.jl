@@ -1,0 +1,9 @@
+[deps]
+BasicPlanarGraphs = "4a488a8a-cb6f-4e41-b17f-f8c1443f9c10"
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+
+[sources]
+BasicPlanarGraphs = {path = ".."}
+
+[compat]
+Documenter = "1"

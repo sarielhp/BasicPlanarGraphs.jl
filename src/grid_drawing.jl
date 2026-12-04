@@ -71,7 +71,7 @@ graph itself is not planar.
 ```julia
 g = planar_grid(3, 3)
 d = grid_drawing(g)
-width(d), height(d)
+BasicPlanarGraphs.width(d), BasicPlanarGraphs.height(d)
 d[1]
 ```
 """
