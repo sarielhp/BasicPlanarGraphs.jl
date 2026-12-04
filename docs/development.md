@@ -43,8 +43,11 @@ its generators.
 | `embedding_test.jl` | construction and validation, cyclic-order equality, faces and `nfaces`, bridges and cut vertices, `dual`, Euler's formula, `Int32` element types |
 | `triangulate_test.jl` | chord insertion, maximal-planarity counts, bridges and cut vertices, faces whose vertices are adjacent elsewhere, properties on sparse random graphs, rejection of non-planar inputs |
 | `generators_test.jl` | vertex and edge counts, degrees, face counts, determinism under a seed |
-| `separator_test.jl` | validity, balance and size on structured, random, sparse and disconnected graphs, `balance` handling, determinism |
-| `separator_partition_test.jl` | the seven guarantees on structured, random, sparse, disconnected and isolated-vertex graphs, threshold extremes, determinism and immutability, the induced-graph option |
+| `separator_test.jl` | validity, balance and size on structured, random, sparse and disconnected graphs, `balance` handling, weighted separators, determinism |
+| `separator_partition_test.jl` | the seven guarantees on structured, random, sparse, disconnected and isolated-vertex graphs, threshold extremes, weights, determinism and immutability, the induced-graph option |
+| `separator_hierarchy_test.jl` | vertex ownership, balance, separation, preorder intervals, `O(1)` routing via `child_containing`, raw-rotation input, validation errors |
+| `simplify_embedding_test.jl` | loop removal, minimum-key parallel-edge selection, dense vs sparse equivalence near `typemax(Int)`, malformed-input errors, `separator_hierarchy` integration |
+| `cycle_separator_test.jl` | `cycle_separator` and `cycle_sides` on triangulations, tubes, bridges, cut vertices, large faces, winding-number rejection, linear scaling |
 | `planarity_test.jl` | `is_planar` and `planar_embedding` against `Graphs.is_planar` on random graphs and the classical obstructions, Euler's formula on the result, recomputation of broken rotations, edge and vertex preservation, linear scaling |
 | `drawing_test.jl` | integer coordinates inside the bounding box, distinct positions, no vertex on an edge, no crossing edges, the `2n-4 × (n-2)` bounds, components, trivial graphs, rejection of non-planar input |
 | `coloring_test.jl` | proper 5-colorings checked edge by edge on the icosahedron, triangulations, thinned and disconnected graphs, tiny and `Int32` graphs, `K6`/`K8` rejected, running time |

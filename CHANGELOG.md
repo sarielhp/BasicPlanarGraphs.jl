@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `is_planar_linear` and `planar_embedding` (`src/planarity.jl`): replaced
+  edge-keyed `Dict`s, `Set`s, per-edge `_sign!` allocations, and `2n`
+  `_HalfEdges` dictionaries with a flat CSR adjacency view, integer-indexed
+  `1:m` vectors, inline `isbitstype` conflict pairs, and `2m`-element
+  half-edge arrays. `is_planar_linear` now stops after Phase 2 without building
+  the embedding, giving ~8×–17× speedups in the quick benchmark with
+  bit-identical embeddings.
+- `DartGraph` subgraph builders (`restrict`, `induced`, `_component_graph`):
+  link twin darts directly via `dart_map` from the input `twin` array instead
+  of running four counting sorts, and use allocation-free `incident_darts`
+  for internal traversals.
+
+### Documentation
+
+- Added `docs/hierarchy.md` covering `separator_hierarchy`, `child_containing`,
+  `simplify_embedding`, and `simplify_embedding_sparse`, and documented all
+  missing v0.2.11–v0.2.12 exports in `docs/api.md` and `README.md`.
+- Fixed stale descriptions in `docs/README.md` (`separator` embedding usage),
+  `docs/embedding.md` (`triangulate` complexity), `docs/planarity.md`
+  (flat-array cost), `docs/partition.md` (removed local filesystem path),
+  `docs/development.md` (complete test-file table), and `README.md` (test count
+  and recent features).
+
 ## [0.2.12] - 2026-10-26
 
 ### Added

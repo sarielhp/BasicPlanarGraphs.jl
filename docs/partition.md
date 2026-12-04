@@ -6,8 +6,7 @@ separator_partition(g, r; subgraphs = false) -> SeparatorPartition
 
 Recursive separator partition of an embedded planar graph: one global separator
 `S` and parts `P₁, …, Pₖ` of at most `r` vertices each, with no edge between two
-different parts. The specification is
-`~/papers/26/ai/triangulations/lib/planar_partition/specs.md`.
+different parts.
 
 ## Result
 

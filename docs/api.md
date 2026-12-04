@@ -178,6 +178,43 @@ vertices shared with other regions; `O(n/r)` regions and `O(n/sqrt(r))` boundary
 vertices (measured). Fields `regions`, `boundary`, `region_of`, `boundary_vertices`.
 See [r-division](r_division.md).
 
+## Separator hierarchy
+
+### `separator_hierarchy(g; validate = false) -> SeparatorHierarchy`
+### `separator_hierarchy(rotations; validate = false) -> SeparatorHierarchy`
+
+Recursive vertex-disjoint balanced-separator tree in preorder over `PlanarGraph`
+`g` or raw counter-clockwise `rotations` (`O(n * (1 + log(n + 1)))` time, `O(n)`
+space). Returns `SeparatorHierarchy(root, owner, nodes)` where each
+`HierarchyNode` holds `owned`, `children`, `last`, and `size`. With
+`validate = true`, Euler's formula is checked on every component and violations
+throw `ArgumentError`; index errors, self-loops, and parallel edges always throw
+`ArgumentError`. See [Hierarchy and simplification](hierarchy.md).
+
+### `child_containing(h::SeparatorHierarchy, t::Integer, label::Integer) -> Int`
+
+Child node of `t` whose subtree contains `label`, or `0` when `label == t`, in
+`O(1)` time without allocation. Throws `ArgumentError` when `label` is outside
+the subtree of `t`, and `BoundsError` for an invalid `t`.
+
+## Simplification
+
+### `IncidenceEdge(u, v, at_u, at_v)`
+
+Undirected multigraph edge between `u` and `v` with distinct positive `Int`
+incidence IDs `at_u` in `rotations[u]` and `at_v` in `rotations[v]`.
+
+### `simplify_embedding(rotations, edges; universe_size) -> SimplifiedEmbedding`
+### `simplify_embedding_sparse(rotations, edges) -> SimplifiedEmbedding`
+
+Remove self-loops and keep the edge with minimum `min(at_u, at_v)` per
+unordered vertex pair, filtering `rotations` without reordering. Returns
+`SimplifiedEmbedding(neighbors, incidences)` (`neighbors` feeds
+[`separator_hierarchy`](@ref)). Dense version uses counting sorts in
+`O(n + m + U)` time and space; sparse version uses merge sort and binary search
+in `O(n + m log(m + 2))` time and `O(n + m)` space. Malformed inputs throw
+`ArgumentError`. See [Hierarchy and simplification](hierarchy.md).
+
 ## Cycle separator
 
 ### `cycle_separator(g) -> Vector{Int}`
@@ -296,8 +333,9 @@ Both readers take an optional second argument naming the source for error
 messages (default `<io>`) and the keyword `max_vertices` (default 10 000 000);
 errors are `ArgumentError` with the form `source:line: message`.
 
-The vertex lists that `separator`, `cycle_separator` and `separator_partition`
-return are `Vector{Int}` whatever the vertex type of the graph.
+The vertex lists that `separator`, `cycle_separator`, `separator_partition`,
+`r_division`, and `separator_hierarchy` return are `Vector{Int}` whatever the
+vertex type of the graph.
 
 ## Summary table
 
@@ -321,6 +359,10 @@ return are `Vector{Int}` whatever the vertex type of the graph.
 | `r_division`, `RDivision` | algorithm / result | `RDivision` |
 | `separator` | algorithm | `Tuple{Vector,Vector,Vector}` |
 | `separator_partition`, `SeparatorPartition` | algorithm / result | `SeparatorPartition` |
+| `separator_hierarchy`, `SeparatorHierarchy`, `HierarchyNode` | algorithm / result | `SeparatorHierarchy` |
+| `child_containing` | query | `Int` |
+| `IncidenceEdge`, `SimplifiedEmbedding` | simplification types | edge / result |
+| `simplify_embedding`, `simplify_embedding_sparse` | algorithm | `SimplifiedEmbedding` |
 | `five_coloring` | algorithm | `Vector{Int}` |
 | `is_proper_coloring` | query | `Bool` |
 | `cycle_separator` | algorithm | `Vector` |

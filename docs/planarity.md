@@ -104,14 +104,18 @@ is_planar_embedding(h)           # true
 
 ## Cost
 
-`is_planar_linear` stops as soon as the conflict stack reports a contradiction.
-`planar_embedding` needs the partition the test builds on the way, and then
-materialises the rotations. Both are `O(nv + ne)` time and space: the state is a
-handful of dictionaries keyed by oriented edges, at most `2·ne` entries each, and
-every stage is one pass over vertices and darts. On a million-vertex road network
-the embedding takes a few seconds and a few GiB, which is why the example program
-in `examples/test_planarity.jl` prints timings and allocation for each size it
-runs.
+`is_planar_linear` runs only the orientation and testing passes (Phases 1–2)
+and stops as soon as the conflict stack reports a contradiction, skipping
+embedding construction and rotation validation. `planar_embedding` runs the
+same passes and then materialises the counter-clockwise rotations in a third
+pass.
+
+Both are `O(nv + ne)` time and space with no dictionaries or sets: the input
+is packed into a flat CSR adjacency view with edge IDs `1:ne`, per-edge state
+lives in flat vectors, conflict pairs are `isbitstype` structs in one stack
+vector, and the half-edge lists are `2·ne`-element arrays. Every stage is a
+linear pass over vertices and edges, which is why the example program in
+`examples/test_planarity.jl` handles a million-vertex road network cleanly.
 
 The construction follows the reference implementation in
 [NetworkX](https://networkx.org/documentation/stable/reference/algorithms/planarity.html).

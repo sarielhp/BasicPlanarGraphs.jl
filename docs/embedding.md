@@ -205,9 +205,11 @@ Supporting operations, all linear in the size of the graph:
 | `restrict(g, keep)`, `induced(g, keep)` | induced subgraphs, keeping or renumbering vertices |
 | `copy(g)` | deep copy |
 
-`PlanarGraph(g::DartGraph)` and `DartGraph(g::PlanarGraph)` convert between the
-public type and the core; the conversion is linear and validates what the public
-type guarantees (no parallel edges).
+`restrict`, `induced`, and `_component_graph` pair twin darts directly from the
+input graph's `twin` array without re-sorting. `PlanarGraph(g::DartGraph)` and
+`DartGraph(g::PlanarGraph)` convert between the public type and the core; the
+conversion is linear and validates what the public type guarantees (no parallel
+edges).
 
 ## Complexity
 
@@ -219,7 +221,12 @@ Every embedding query is linear in `n + m`:
 | `faces`, `nfaces` | `O(n + m)` | `O(n + m)` |
 | `is_planar_embedding` | `O(n + m)` | `O(n + m)` |
 | `dual` | `O(n + m)` | `O(n + m)` |
-| `triangulate` | each face is examined once; the neighbours of its smallest-degree vertex are marked, and the smallest degrees sum to `O(n)` | `O(n + m)` |
+| `triangulate` | `O(n + m)` expected | `O(n + m)` |
+
+`triangulate` clips repeated vertices, cuts each simple face with a ladder (and
+a slanted ladder where rungs are blocked), and checks existing edges in a
+hash set (`O(1)` expected per lookup); see
+[Generators and triangulation](generators.md#triangulation).
 
 Validation marks the neighbours of each vertex with a stamp and consumes the
 rotation entries, so construction is linear.

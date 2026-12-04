@@ -22,6 +22,7 @@ for what that means in practice.
 | [Separator](separator.md) | What `separator` guarantees, the Lipton–Tarjan stages, pruning, disconnected inputs, and complexity. |
 | [Cycle separator](cycle_separator.md) | `cycle_separator` and `cycle_sides`: the balanced closed walk, the left/right convention, the phases, and lifting a triangulation's cycle to the input. |
 | [r-division](r_division.md) | `r_division`: regions of at most `r` vertices with small boundaries, its guarantees and cost. |
+| [Hierarchy and simplification](hierarchy.md) | `separator_hierarchy`, `child_containing`, `simplify_embedding`, and `simplify_embedding_sparse`. |
 | [Coloring](coloring.md) | `five_coloring` and `is_proper_coloring`: the method, guarantees, and cost. |
 | [Separator partition](partition.md) | `separator_partition`: the recursive separator partition, its guarantees, and its cost. |
 | [Generators and triangulation](generators.md) | `planar_path`, `planar_cycle`, `planar_grid`, `planar_wheel`, `random_triangulation`, and `triangulate`. |
@@ -68,9 +69,12 @@ neighbours. The constructor validates
 that the rotation is a permutation of the neighbours, so the stored data always
 describes a graph, and it rejects parallel edges and self-loops. On top of that
 representation the package offers face walks, the dual, Euler-formula
-validation, triangulation, a handful of embedded generators, and
-`separator`, which splits the vertex set into `A`, `B` and `C` with no edge
-between `A` and `B`, both sides at most `2/3 n`, and `|C| = O(sqrt(n))`.
+validation, in-place embedding edits (`delete_edge!`, `contract_edge!`,
+`add_edge_in_face!`), triangulation, embedded generators, 5-coloring, Lipton–Tarjan
+vertex separators, Har-Peled–Nayyeri cycle separators, `r`-divisions, and a
+preorder `separator_hierarchy` (paired with `simplify_embedding` for multigraphs).
+`PlanarGraph` is a `Graphs.jl` `AbstractGraph`, so read-only `Graphs.jl` algorithms
+accept it directly.
 
 Three questions the embedding alone does not answer are handled too:
 `is_planar_linear` decides planarity in linear time (iteratively, so a million-vertex
@@ -98,5 +102,6 @@ the public type converts to it and back at the boundary.
   no curved edges.
 - The embedding of a `PlanarGraph` is not checked for planarity on construction;
   `is_planar_embedding` reports it and `planar_embedding` repairs it.
-- `separator` takes a `PlanarGraph`. It uses only adjacency; the embedding
-  influences BFS traversal order and therefore only tie-breaking.
+- `separator` takes a `PlanarGraph` and uses its embedding's face orbits to
+  build the virtual star triangulation and dual tree; rotations that violate
+  Euler's formula are rejected with `ArgumentError`.

@@ -20,10 +20,10 @@ and iteration, not out of a human typing it.
 Please weigh that when you use it:
 
 - **The tests are the guarantee, not the prose.** Every claim in `docs/` should be
-  backable by a test or by a run of the example; the suite (98,000+ tests,
-  including an independent `Graphs.jl`-based validator and a brute-force optimal
-  separator oracle) is what is actually checked, and `tools/gate` runs it. Where
-  a document and a test disagree, the test wins.
+  backable by a test or by a run of the example; the suite (380,000+ test
+  assertions, including an independent `Graphs.jl`-based validator and a
+  brute-force optimal separator oracle) is what is actually checked, and
+  `tools/gate` runs it. Where a document and a test disagree, the test wins.
 - **It can be confidently wrong.** The AI has produced plausible-looking
   arguments that were wrong, and code that passed a review and failed on a
   corner case. The algorithms are reimplementations of published work and of the
@@ -41,11 +41,12 @@ Full documentation lives in [`docs/`](docs/README.md):
 
 | Page | Contents |
 |---|---|
-| [Embedding](docs/embedding.md) | the `PlanarGraph` type, rotation systems, faces, duality, Euler's formula, the dart core |
+| [Embedding](docs/embedding.md) | `PlanarGraph` (`<: AbstractGraph`), rotation systems, faces, duality, Euler's formula, in-place edits, the dart core |
 | [Planarity and embedding](docs/planarity.md) | `is_planar_linear`, `planar_embedding`, the Left-Right test, what an embedding guarantees |
 | [Grid drawing](docs/drawing.md) | `grid_drawing`, `GridDrawing`, grid-size bounds, the Fraysseix–Pach–Pollack placement |
-| [Separator](docs/separator.md) | guarantees, the Lipton–Tarjan stages, pruning, disconnected inputs, complexity |
+| [Separator](docs/separator.md) | guarantees, weighted/unweighted Lipton–Tarjan stages, pruning, disconnected inputs, complexity |
 | [r-division](docs/r_division.md) | `r_division`, regions of at most `r` vertices with boundaries of `O(sqrt r)` vertices |
+| [Hierarchy and simplification](docs/hierarchy.md) | `separator_hierarchy`, `child_containing`, `simplify_embedding`, `simplify_embedding_sparse` |
 | [Coloring](docs/coloring.md) | `five_coloring`, a proper 5-coloring of a planar graph, and `is_proper_coloring` |
 | [Separator partition](docs/partition.md) | `separator_partition`, the recursive partition into parts of at most `r` vertices, guarantees and cost |
 | [Cycle separator](docs/cycle_separator.md) | guarantees, the left/right convention, the Har-Peled–Nayyeri phases, lifting to closed walks |
@@ -94,14 +95,22 @@ dual(triangulate(planar_grid(3, 4)))             # 3-regular dual, Euler holds
 The constructor rejects rotations that are not permutations of the neighbours, so
 the stored data always describes a graph; `is_planar_embedding` then checks
 Euler's formula on every component. Equality of embeddings is equality up to a
-cyclic shift and reversal at each vertex. Details, including the dart-based core
-underneath: [Embedding](docs/embedding.md).
+cyclic shift and reversal at each vertex. `PlanarGraph{T}` subtypes
+`AbstractGraph{T}` (for read-only `Graphs.jl` algorithms) and supports
+embedding-preserving in-place edits (`delete_edge!`, `contract_edge!`,
+`add_edge_in_face!`). Details, including the dart-based core underneath:
+[Embedding](docs/embedding.md).
 
-`separator(g; balance = 2/3)` returns `(A, B, C)` with `A`, `B`, `C` a partition
-of the vertices, no edge between `A` and `B`, `|A|, |B| <= balance * n`, and
-`|C| <= 2*sqrt(2n)`. Both bounds hold for every input and the running time is
-`O(n)` in the worst case; `balance` must lie in `[2/3, 1)`. The stages, the
-guarantees and the proof sketch: [Separator](docs/separator.md).
+`separator(g; balance = 2/3, weights = nothing)` returns `(A, B, C)` with
+`A`, `B`, `C` a partition of the vertices, no edge between `A` and `B`,
+`|A|, |B| <= balance * n`, and `|C| <= 2*sqrt(2n)`. Both bounds hold for every
+input and the running time is `O(n)` in the worst case; `balance` must lie in
+`[2/3, 1)`, and optional nonnegative integer `weights` balance by weight. Built
+on top are [`separator_partition`](docs/partition.md),
+[`r_division`](docs/r_division.md), and [`separator_hierarchy`](docs/hierarchy.md)
+(with `child_containing` for `O(1)` routing and `simplify_embedding` for
+multigraphs). Five-coloring is provided by [`five_coloring`](docs/coloring.md).
+Details on the vertex separator: [Separator](docs/separator.md).
 
 `cycle_separator(g)` returns a balanced separator that is a **closed walk of `g`**
 rather than a vertex set — consecutive vertices, including the last and the first,
@@ -146,9 +155,11 @@ together on a real road network: it downloads the TIGER/Line road graph of
 Pennsylvania, cleans it into a pure graph, and for 1000, 10,000, 100,000 induced
 vertices and for all 1,088,092 of them reports the planarity verdict, the
 computed embedding, and the separator with its verification, timing every stage.
-On the whole graph that is 8.4 s for the planarity test, 8.5 s for the embedding
-(454,218 faces), and 20.2 s for the separator, which returns `|C| = 2292` at a
-balance of 49.9 %, with a peak of 4.0 GiB resident. It is described in
+In the `v0.1.0` reference run on the whole graph that took 8.4 s for the
+planarity test, 8.5 s for the embedding (454,218 faces), and 20.2 s for the
+separator, which returned `|C| = 2292` at a balance of 49.9 %, with a peak of
+4.0 GiB resident (the `v0.2.13` flat-array planarity rewrite substantially
+reduces the planarity/embedding cost). It is described in
 [Development](docs/development.md).
 
 ## Credits and sources
