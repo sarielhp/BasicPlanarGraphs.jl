@@ -42,3 +42,7 @@ reviews/logs/
 
 # Retired internal notes (kept locally, not published)
 /archive/
+
+# Local review notes
+reviews/bug.md
+reviews/paper_bug.md
