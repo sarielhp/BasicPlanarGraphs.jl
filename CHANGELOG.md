@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
 ### Added
 
 - `pmfg(weights; similarity = true)`: the planar maximally filtered graph
@@ -484,7 +486,8 @@ First release.
 - `Graphs` compatibility raised to `1.15`, the first release with
   `Graphs.is_planar`.
 
-[Unreleased]: https://github.com/sarielhp/BasicPlanarGraphs.jl/compare/v0.2.16...HEAD
+[Unreleased]: https://github.com/sarielhp/BasicPlanarGraphs.jl/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/sarielhp/BasicPlanarGraphs.jl/releases/tag/v0.3.0
 [0.2.16]: https://github.com/sarielhp/BasicPlanarGraphs.jl/releases/tag/v0.2.16
 [0.2.15]: https://github.com/sarielhp/BasicPlanarGraphs.jl/releases/tag/v0.2.15
 [0.2.14]: https://github.com/sarielhp/BasicPlanarGraphs.jl/releases/tag/v0.2.14
