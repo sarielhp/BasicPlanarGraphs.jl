@@ -214,4 +214,4 @@ if options[:push] && options[:github_release]
   end
 end
 
-puts "bump: released v#{new_version} (not registered in the General registry)"
+puts "bump: released v#{new_version}; to register it, comment '@JuliaRegistrator register' on the release commit"

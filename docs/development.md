@@ -183,10 +183,9 @@ pushes both, and creates the GitHub Release with the same notes. `--no-push`
 stops after the local commit and tag; `--no-github-release` leaves the Release
 for later.
 
-The package is not registered in the General registry and there is no plan to
-register it for the foreseeable future; installation stays
-`Pkg.add(url = "https://github.com/sarielhp/BasicPlanarGraphs.jl")`. CI never
-creates a tag, a GitHub release, or a registry entry.
+The package is in the General registry. `tools/bump` does not register a
+release: the maintainer does, by commenting `@JuliaRegistrator register` on the
+release commit. CI never creates a tag, a GitHub release, or a registry entry.
 
 ## CI
 

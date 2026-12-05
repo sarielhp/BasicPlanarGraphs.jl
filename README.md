@@ -33,12 +33,15 @@ A Julia library for planar graphs with a combinatorial embedding, built on
 
 ## Installation
 
-Requires Julia 1.10 or later. The package is not in the General registry:
+Requires Julia 1.10 or later.
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/sarielhp/BasicPlanarGraphs.jl")
+Pkg.add("BasicPlanarGraphs")
 ```
+
+Until the General registry has the package, install it from the repository with
+`Pkg.add(url = "https://github.com/sarielhp/BasicPlanarGraphs.jl")`.
 
 ```julia
 using Graphs, BasicPlanarGraphs

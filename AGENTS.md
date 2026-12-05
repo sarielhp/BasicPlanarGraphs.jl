@@ -110,9 +110,10 @@ julia --project=. examples/test_planarity.jl --help
   ordinary changes. `--minor` bumps the second digit (`0.1.0 -> 0.2.0`) and
   `--major` (1.0.0) is an explicit decision. `--dry-run` prints the plan;
   `--no-push` stops after the local commit and tag.
-- **Do not register this package in the General registry**, and do not open a
-  registry PR, for the foreseeable future. Installation stays
-  `Pkg.add(url = "https://github.com/sarielhp/BasicPlanarGraphs.jl")`.
+- The package is registered in the General registry (first submitted with v0.3.1).
+  A new version is registered only when the user asks, by commenting
+  `@JuliaRegistrator register` on its release commit after `tools/bump`;
+  `tools/bump` never registers. Registered versions cannot be withdrawn.
 - CI never creates tags or GitHub releases; the maintainer uses `tools/bump`.
 
 ## Package notes

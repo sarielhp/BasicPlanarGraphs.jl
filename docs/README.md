@@ -35,13 +35,15 @@ for what that means in practice.
 
 ## Installation and quick start
 
-Requires Julia 1.10 or later. The package is not registered in the General
-registry, so install it from the repository:
+Requires Julia 1.10 or later.
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/sarielhp/BasicPlanarGraphs.jl")
+Pkg.add("BasicPlanarGraphs")
 ```
+
+Until the General registry has the package, install it from the repository with
+`Pkg.add(url = "https://github.com/sarielhp/BasicPlanarGraphs.jl")`.
 
 ```julia
 using Graphs, BasicPlanarGraphs
