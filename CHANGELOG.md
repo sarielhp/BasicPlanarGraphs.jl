@@ -22,6 +22,9 @@ Results are unchanged (170 recorded outputs from about 20 graphs are bit-identic
   - `cycle_separator` computes the face orbits once instead of three times;
   - its dual tree uses flat adjacency;
   - BFS uses its output order as its queue.
+- `simplify_embedding_sparse` sorts the edge IDs and rotation entries once as
+  (ID, slot) pairs (merge sort), instead of a binary search per entry: 3.2 s instead
+  of 6.3 s on a multigraph with 10^6 vertices.
 
 ## [0.2.16] - 2026-12-04
 

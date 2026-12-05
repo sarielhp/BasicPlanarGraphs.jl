@@ -160,33 +160,69 @@ end
     simplify_embedding_sparse(rotations, edges) -> SimplifiedEmbedding
 
 Same result as [`simplify_embedding`](@ref) for arbitrary positive `Int` incidence IDs.
-Storage never depends on the magnitude of an ID: the supplied IDs are sorted (merge
-sort), replaced by their ranks, and translated back, with rotation entries located by
-binary search. Deterministic `O(n + m log(m + 2))` time and `O(n + m)` space for valid
-input. Throws `ArgumentError` on malformed input.
+Storage never depends on the magnitude of an ID: the edge IDs and the rotation entries
+are sorted together once as (ID, slot) pairs, replaced by the ranks of the edge IDs, and
+translated back. Deterministic `O(n + N log(N + 2))` time and `O(n + N)` space, `N` the
+number of edge IDs and rotation entries (`4m` for valid input). Throws `ArgumentError`
+on malformed input.
 """
 function simplify_embedding_sparse(
     rotations::AbstractVector{<:AbstractVector{Int}},
     edges::AbstractVector{IncidenceEdge},
 )
-    ids = Int[id for e in edges for id in (e.at_u, e.at_v)]
-    all(>(0), ids) || throw(ArgumentError("incidence IDs must be positive"))
-    sort!(ids; alg = MergeSort)
-    for k = 2:length(ids)
-        ids[k] != ids[k-1] ||
-            throw(ArgumentError("an incidence ID is used by several edges"))
+    m2 = 2 * length(edges)
+    keys = Vector{Int}(undef, m2 + sum(length, rotations; init = 0))
+    for (i, e) in enumerate(edges)
+        keys[2i-1], keys[2i] = e.at_u, e.at_v
     end
-    rank(id) = _rank(ids, id)
-    compact = [IncidenceEdge(e.u, e.v, rank(e.at_u), rank(e.at_v)) for e in edges]
-    order = [Int[rank(id) for id in rotation] for rotation in rotations]
+    all(>(0), view(keys, 1:m2)) || throw(ArgumentError("incidence IDs must be positive"))
+    k = m2
+    for rotation in rotations, id in rotation
+        keys[k+=1] = id
+    end
+    rank, ids = _rank_ids(keys, m2)
+    compact = [IncidenceEdge(e.u, e.v, rank[2i-1], rank[2i]) for (i, e) in enumerate(edges)]
+    order = Vector{Vector{Int}}(undef, length(rotations))
+    k = m2
+    for (v, rotation) in enumerate(rotations)
+        order[v] = rank[(k+1):(k+length(rotation))]
+        k += length(rotation)
+    end
     result = _simplify_dense(order, compact, length(ids))
     original = [Int[ids[r] for r in list] for list in result.incidences]
     return SimplifiedEmbedding(result.neighbors, original)
 end
 
-function _rank(ids::Vector{Int}, id::Int)
-    r = searchsortedfirst(ids, id)
-    (r <= length(ids) && ids[r] == id) ||
-        throw(ArgumentError("rotation entry $id belongs to no edge"))
-    return r
+# Ranks of `keys` among the edge IDs `keys[1:m2]`, by one sort of (ID, slot) pairs, and
+# the sorted edge IDs. Errors match a per-entry lookup: repeated edge IDs first, then the
+# first rotation entry (in rotation order) that names no edge.
+function _rank_ids(keys::Vector{Int}, m2::Int)
+    pairs = sort!([(id, slot) for (slot, id) in enumerate(keys)]; alg = MergeSort)
+    rank = zeros(Int, length(keys))
+    ids = Int[]
+    sizehint!(ids, m2)
+    orphan = false
+    lo = 1
+    while lo <= length(pairs)
+        hi = lo
+        while hi < length(pairs) && pairs[hi+1][1] == pairs[lo][1]
+            hi += 1
+        end
+        owners = count(j -> pairs[j][2] <= m2, lo:hi)
+        owners <= 1 || throw(ArgumentError("an incidence ID is used by several edges"))
+        if owners == 1
+            push!(ids, pairs[lo][1])
+            for j = lo:hi
+                rank[pairs[j][2]] = length(ids)
+            end
+        else
+            orphan = true
+        end
+        lo = hi + 1
+    end
+    if orphan
+        slot = findfirst(==(0), rank)
+        throw(ArgumentError("rotation entry $(keys[slot]) belongs to no edge"))
+    end
+    return rank, ids
 end

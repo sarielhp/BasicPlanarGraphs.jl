@@ -250,8 +250,9 @@ Remove self-loops and keep the edge with minimum `min(at_u, at_v)` per
 unordered vertex pair, filtering `rotations` without reordering. Returns
 `SimplifiedEmbedding(neighbors, incidences)` (`neighbors` feeds
 [`separator_hierarchy`](hierarchy.md)). Dense version uses counting sorts in
-`O(n + m + U)` time and space; sparse version uses merge sort and binary search
-in `O(n + m log(m + 2))` time and `O(n + m)` space. Malformed inputs throw
+`O(n + m + U)` time and space; sparse version sorts the edge IDs and rotation
+entries once, as (ID, slot) pairs, in `O(n + m log(m + 2))` time and `O(n + m)` space
+for valid input. Malformed inputs throw
 `ArgumentError`. See [Hierarchy and simplification](hierarchy.md).
 
 ## Cycle separator

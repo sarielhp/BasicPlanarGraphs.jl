@@ -129,6 +129,14 @@ flip(e) = IE(e.v, e.u, e.at_v, e.at_u)
             @test_throws ArgumentError f([[1, 9], [2]], e)
             @test_throws ArgumentError f([[1], [2, 5]], e)
         end
+        # The sparse version sorts all IDs at once, but still names the first unknown
+        # rotation entry in rotation order, not the smallest one.
+        err = try
+            simplify_embedding_sparse([[1, 9, 7], [2]], e)
+        catch ex
+            ex
+        end
+        @test err isa ArgumentError && occursin("entry 9 belongs to no edge", err.msg)
         @test_throws ArgumentError simplify_embedding(ok, e; universe_size = -1)
         @test_throws ArgumentError simplify_embedding(ok, e; universe_size = 1)
     end
