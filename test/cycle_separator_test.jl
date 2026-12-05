@@ -100,9 +100,9 @@ end
         end
     end
 
-    # The BFS level boundaries of a triangulation can pass a vertex twice: here
-    # level 1 traced as [4, 6, 3, 5, 2, 3], since the faces around vertex 8 touch the
-    # rest of the deep region only at vertex 3. The rungs are now the boundaries of
+    # A pocket of deeper faces can touch a level boundary at a vertex: here the
+    # faces around vertex 8 touch the region of psi = 7 only at vertex 3, and the old
+    # trace of level 1 was [4, 6, 3, 5, 2, 3]. The rungs are now the boundaries of
     # edge-connected regions: simple, all at their depth, disjoint.
     @testset "pinched level boundaries" begin
         pinched = PlanarGraph([

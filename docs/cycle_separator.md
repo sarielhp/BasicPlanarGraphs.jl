@@ -77,19 +77,20 @@ paper's:
    needed, since the cotree of a spanning tree is a tree); an edge whose removal
    splits it most evenly gives a balanced fundamental cycle.
 2. **Level cycles.** With the two tree paths to the endpoints of that edge forced,
-   every face has a level (the largest depth of its corners). The boundary between
-   the faces of level `<= i` and the others need not be a simple cycle: it can
-   pass a vertex of depth `i` twice, when a pocket of deeper faces touches the rest
-   only at that vertex, or when the shallow faces close around it. The paper's
-   proof that the level cycles are simple (Lemma 3.2(B)) misses this case. The
-   rungs are therefore defined by connectivity across edges: `D_i` is the region
-   of deeper faces that reaches the far end `ψ` of the fundamental cycle through
-   shared edges, `R_i` is everything the root reaches without entering `D_i`
-   (pockets included), and the rung `C_i` is the boundary of `R_i`. Both sides are
+   every face has a level (the largest depth of its corners). The rung `C_i` is the
+   boundary of the region of faces of level `> i` that contains the far end `ψ` of
+   the fundamental cycle. The edges between levels `i` and `i + 1` also bound
+   pockets of deeper faces cut off from `ψ`, and a pocket can touch that boundary at
+   a vertex; tracing every such edge through the vertex then follows the pocket too
+   and repeats the vertex (an earlier version did this, and fell back to the long
+   fundamental cycle). The rungs are therefore computed by connectivity across
+   edges: `D_i` is the region of deeper faces that reaches `ψ` through shared edges,
+   `R_i` is everything the root reaches without entering `D_i` (pockets included),
+   and the rung `C_i` is the boundary of `R_i`. Both sides are
    connected across edges, so `C_i` is a simple cycle; all its vertices have depth
    `i`, so the rungs are disjoint and nested, and the paper's length argument goes
    through. Two bucket-queue passes over the faces compute every `R_i` at once, in
-   linear time. A 10-vertex triangulation with a pinched level boundary is in the
+   linear time. A 10-vertex triangulation with a pocket touching a rung is in the
    tests.
 3. **A ladder.** Every `Δ`-th level cycle, `Δ = ceil(sqrt(n/2))`, gives a small
    ladder; the first rung with `1/3..2/3` of the faces on both sides is returned,

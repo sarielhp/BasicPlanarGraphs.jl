@@ -265,12 +265,13 @@ function _face_levels(h::DartGraph, orbits, depth::Vector{Int})
     return [maximum(depth[h.tail[d]] for d in orbit) for orbit in orbits]
 end
 
-# Filled levels. The boundary between the faces of level `<= i` and the others
-# can pass a vertex of depth `i` twice: a pocket of deeper faces may touch the
-# rest only at a vertex, or the shallow faces may close around a vertex. Then
-# the rung is not a simple cycle (this case is missing from the proof of Lemma
-# 3.2(B) in the paper, which rules out only a repeated vertex of smaller depth).
-# Connectivity is therefore taken across edges only:
+# Filled levels. The rung `C_i` of the paper is the boundary of the region of
+# deeper faces that contains `psi`, a simple cycle. The darts between faces of
+# level `i` and `i + 1` also bound pockets of deeper faces cut off from `psi`, and
+# a pocket can touch the boundary of the region of `psi` at a vertex of depth `i`;
+# tracing all those darts through that vertex then followed the pocket as well,
+# giving a closed walk that repeats the vertex. To trace exactly `C_i`,
+# connectivity is taken across edges only:
 #
 # - `b[f]` is the largest `t` such that a path of edge-adjacent faces of level
 #   `>= t` joins `f` to the face `psi` at the edge `uv`; `D_i = {b > i}` is the
