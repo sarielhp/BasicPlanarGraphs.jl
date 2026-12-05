@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- Corrected the explanation of the `cycle_separator` fix in 0.2.15. The long
+  cycles came from the level trace following a pocket of deeper faces that touched
+  the boundary of the far end's region at a vertex; the 0.2.15 notes wrongly
+  blamed a gap in the proof of Lemma 3.2(B) of Har-Peled and Nayyeri, which holds
+  for the cycle the paper defines. Code comments, `docs/cycle_separator.md` and the
+  0.2.15 entry below now say so.
+
 ## [0.2.15] - 2026-12-04
 
 ### Added
