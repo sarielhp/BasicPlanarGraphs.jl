@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-05
+
 ### Fixed
 
 - `pmfg` compares weights in their own type with `<` and `==`. It used to convert them to `Float64`, so integers above `2^53` (or rationals) that round to the same value were treated as ties and could give the wrong graph. `-0.0` and `0.0` now tie as documented, instead of being ordered. The sort is in place, which halves its peak memory. Offset-indexed matrices are refused.
@@ -497,7 +499,8 @@ First release.
 - `Graphs` compatibility raised to `1.15`, the first release with
   `Graphs.is_planar`.
 
-[Unreleased]: https://github.com/sarielhp/BasicPlanarGraphs.jl/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/sarielhp/BasicPlanarGraphs.jl/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/sarielhp/BasicPlanarGraphs.jl/releases/tag/v0.3.1
 [0.3.0]: https://github.com/sarielhp/BasicPlanarGraphs.jl/releases/tag/v0.3.0
 [0.2.16]: https://github.com/sarielhp/BasicPlanarGraphs.jl/releases/tag/v0.2.16
 [0.2.15]: https://github.com/sarielhp/BasicPlanarGraphs.jl/releases/tag/v0.2.15
