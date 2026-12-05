@@ -36,6 +36,8 @@ const PAGES = [
     "API reference" => "api.md",
     "Docstrings" => "docstrings.md",
     "Development" => "development.md",
+    "Written by an AI" => "ai.md",
+    "Credits and sources" => "credits.md",
 ]
 
 const DOCSTRINGS_PAGE = """

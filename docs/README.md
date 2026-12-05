@@ -9,7 +9,7 @@ This directory describes the library. Every statement here is about the code in
 
 Like the rest of the repository, these pages were written by an AI coding
 assistant working with the maintainer; where a page and a test disagree, the test
-is right. See [the README](https://github.com/sarielhp/BasicPlanarGraphs.jl#this-code-was-written-by-an-ai)
+is right. See [This code was written by an AI](ai.md)
 for what that means in practice.
 
 ## Contents
@@ -29,6 +29,8 @@ for what that means in practice.
 | [Generators and triangulation](generators.md) | `planar_path`, `planar_cycle`, `planar_grid`, `planar_wheel`, `random_triangulation`, and `triangulate`. |
 | [Graph files](io.md) | The sectioned text format, `write_planar_graph`, `read_planar_graph`, `write_graph`, `read_graph`, and what is rejected. |
 | [API reference](api.md) | Every exported name, with signatures, return types, and errors. |
+| [This code was written by an AI](ai.md) | How the repository was written, and what that means for using it. |
+| [Credits and sources](credits.md) | The papers and reference implementations behind each algorithm. |
 | [Development](development.md) | Building, the quality gate (including the examples), the test suite, the planarity example on real data, benchmarks, and CI. |
 
 ## Installation and quick start
