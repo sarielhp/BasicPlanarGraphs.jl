@@ -13,8 +13,9 @@
 # bound there. For any other connected graph the cycle comes from the virtual
 # star triangulation of separator.jl and is lifted to a closed walk of the
 # input (cycle_walk.jl); it is balanced, but its length is not bounded. On a
-# triangulation the result of phases 2 and 3 is checked and the exact balanced walk
-# is the fallback, so balance never depends on their heuristics; the exact walk
+# triangulation the result of phases 2 and 3 is checked, and the fundamental cycle
+# of phase 1 (balanced, possibly long) and then the exact balanced walk are the
+# fallbacks, so balance never depends on their heuristics; the exact walk
 # itself is balanced by Lemma 2 (and its lifting keeps that), and is not checked.
 # Phase 3 includes the ring outside the last rung, which the length bound needs.
 
@@ -64,7 +65,9 @@ Split the vertices of the connected graph `g` by the closed walk `cycle` and
 return the two sides. The walk is read in the order given: because rotations
 are counter-clockwise, the vertices locally to the **left** of the traversal
 are `inside` and those to the right are `outside`. Reversing the walk swaps the
-two results; neither side is privileged beyond this convention.
+two results, except for a walk that encloses no face (one that only goes back and
+forth along a tree, say): its `inside` is empty in both directions. Neither side
+is privileged beyond this convention.
 
 `cycle` must be a sequence of at least three vertices of `g` whose consecutive
 entries, including the last and the first, are adjacent, and which may repeat

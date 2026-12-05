@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- The README is shorter: what the library is, ten features with links, installation. The AI-authorship notice and the credits now have their own pages.
+- `cycle_sides`: a walk that encloses no face (one that retraces tree edges) has an empty inside in both directions, so reversing it does not swap the sides.
+- `cycle_separator`: when phases 2 and 3 fail their check, the phase-1 fundamental cycle is tried before the exact balanced walk; either fallback gives up the `O(sqrt(n))` length (never observed on the tested families).
 - `pmfg`: the speed-up depends on the data. It is large on correlations of real, clustered data and small on structureless inputs such as independent uniform weights.
 
 ## [0.3.0] - 2026-12-04

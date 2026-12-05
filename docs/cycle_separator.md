@@ -40,7 +40,8 @@ walk uses one edge between two high-degree vertices many times.
 Rotations are counter-clockwise, so a walk read in the order returned has its
 **left** side as the inside. `cycle_sides` reports the vertices to the left of the
 traversal as `inside` and those to the right as `outside`; reversing the vector
-swaps them. `cycle_separator` orients its result so that `inside` is the smaller
+swaps them, except that a walk enclosing no face (one that only retraces tree
+edges, as on a star) has an empty `inside` in both directions. `cycle_separator` orients its result so that `inside` is the smaller
 side.
 
 For a walk that repeats vertices and edges, left and right come from winding
@@ -101,7 +102,11 @@ paper's:
    of length `L` with a large blob at its end gave `2L + 4` vertices.
 
 The result of phases 2 and 3 is **checked**: if it is not a walk with both sides
-at most `2n/3`, the exact balanced walk below replaces it.
+at most `2n/3`, the fundamental cycle of phase 1 is tried next (balanced, but
+possibly long), and then the exact balanced walk below. The fallbacks only protect
+balance; when one is taken the `O(sqrt(n))` length is lost. On the tested families
+(random, stacked and nested triangulations, triangulated grids and tubes, up to
+`2^20` vertices) phases 2 and 3 never needed them.
 
 **Any other connected input.** The exact balanced walk comes from the virtual
 star triangulation of the [separator](separator.md): every face with four or more
