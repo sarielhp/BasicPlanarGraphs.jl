@@ -7,8 +7,9 @@
 # a shelling order of that triangulation is computed by peeling vertices off the
 # outer face, and the vertices are then placed level by level, each new vertex
 # at the apex of a triangle over an edge of the current outer face. Every
-# coordinate is an integer, the width is at most `2(n-2)` and the height at most
-# `n-2`, so the total area is quadratic in the number of vertices.
+# coordinate is an integer, and for a connected graph the width is at most `2(n-2)`
+# and the height at most `n-2`, so the total area is quadratic in the number of
+# vertices.
 #
 # Disconnected graphs are drawn component by component and the components are
 # packed side by side, which keeps the linear bound on both dimensions.

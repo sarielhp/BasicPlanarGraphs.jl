@@ -147,7 +147,8 @@ function _hierarchy(dg::DartGraph, validate::Bool)
 end
 
 # Create the node of the subproblem `dg` (original ids `ids`), then its children.
-# `dg` and `ids` are not referenced after the children are built from them.
+# This frame keeps `dg` alive while the first child recurses; the sizes along the
+# recursion path shrink geometrically, so the live memory is still `O(n)`.
 function _build!(b::_HierarchyBuilder, dg::DartGraph, ids::Vector{Int})
     t = length(b.start) + 1
     q = dg.n

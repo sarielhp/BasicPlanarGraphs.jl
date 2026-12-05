@@ -13,7 +13,7 @@
 #
 # Running time is `O(n)`: every stage is a pass over vertices, darts or the
 # triangles of the virtual triangulation, and the search for the balanced cycle
-# touches each triangle a constant number of times (see `_search_edge`).
+# visits `O(#triangles)` triangles in total (see `_search_edge`).
 #
 # Lemma 2 needs a triangulation. Instead of adding edges to the graph, every
 # face with four or more sides gets a virtual *star* vertex joined to all its

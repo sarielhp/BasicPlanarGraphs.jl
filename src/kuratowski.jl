@@ -56,8 +56,8 @@ prefix of its edge list, to the biconnected block of that prefix through its las
 edge, and then by deleting runs of edges of halving length while the graph stays
 non-planar, smoothing away degree-2 chains between passes. This is not the
 linear-time extraction of Boyer–Myrvold: the worst case is quadratic. Measured:
-`K5` with every edge subdivided into a path of 10^4 edges about a second; a random
-triangulation of 10^5 vertices plus one edge about 2 seconds; a `150 × 150` grid
+`K5` with every edge subdivided into a path of 10^4 edges about 0.4 seconds; a random
+triangulation of 10^5 vertices plus one edge about a second; a `150 × 150` grid
 with both corner-to-corner diagonals added about 10 seconds, and `300 × 300` about
 two minutes (every edge of the grid is a candidate and the certificate is long).
 

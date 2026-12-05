@@ -33,11 +33,11 @@ The number of regions `k` and the total boundary are expected to be `O(n/r)` and
 
 | graph | n | r | regions (n/r) | boundary vertices (n/sqrt r) | largest boundary (limit) |
 |---|---|---|---|---|---|
-| grid | 90,000 | 200 | 709 (450) | 12,848 (6,364) | 66 (170) |
-| grid | 90,000 | 1000 | 128 (90) | 5,348 (2,846) | 122 (379) |
-| random triangulation | 20,000 | 200 | 149 (100) | 204 (1,414) | 11 (170) |
-| triangulated grid | 14,400 | 300 | 67 (48) | 1,959 (831) | 88 (208) |
-| wheel | 20,001 | 200 | 139 (100) | 140 (1,414) | 3 (170) |
+| `planar_grid(300, 300)` | 90,000 | 200 | 709 (450) | 12,848 (6,364) | 66 (170) |
+| `planar_grid(300, 300)` | 90,000 | 1000 | 128 (90) | 5,348 (2,846) | 122 (379) |
+| `random_triangulation(20_000; rng = MersenneTwister(1))` | 20,000 | 200 | 149 (100) | 204 (1,414) | 11 (170) |
+| `triangulate(planar_grid(120, 120))` | 14,400 | 300 | 67 (48) | 1,959 (831) | 88 (208) |
+| `planar_wheel(20_000)` | 20,001 | 200 | 139 (100) | 140 (1,414) | 3 (170) |
 
 ## Method
 

@@ -151,8 +151,8 @@ Boyer and Myrvold:
 
 | Input | Certificate | Time |
 |---|---|---|
-| random triangulation, `n = 10^5`, plus one edge | about 15 edges | about 2 s |
-| `K5` with every edge a path of `10^4` edges | 10^5 edges | about 1 s |
+| random triangulation, `n = 10^5`, plus one edge | about 15 edges | about 1 s |
+| `K5` with every edge a path of `10^4` edges | 10^5 edges | about 0.4 s |
 | `150 × 150` grid plus both corner diagonals | about 6 000 edges | about 10 s |
 | `300 × 300` grid plus both corner diagonals | about 25 000 edges | about 2 min |
 

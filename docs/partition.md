@@ -20,7 +20,8 @@ each part, vertex `j` of `graphs[i]` being `parts[i][j]`.
 1. `S, P₁, …, Pₖ` partition the vertices and every part is nonempty;
 2. every part has at most `r` vertices;
 3. no edge joins two different parts;
-4. `|S| <= 16 n / sqrt(r)`;
+4. `|S| <= 16 n / sqrt(r)` (which says nothing for `r <= 256`, where the bound is at
+   least `n`; in measurements the separator stays far below it);
 5. `k <= 2n/r + 1`;
 6. `part_of` is the direct lookup above;
 7. the result is deterministic, and `g` is not modified.

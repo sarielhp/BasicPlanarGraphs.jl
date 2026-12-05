@@ -138,9 +138,10 @@ julia --project=. examples/test_planarity.jl --help
   requests; it never merges.
 - `src/embedded.jl` holds the dart-based rotation-system core (`DartGraph`); the public
   `PlanarGraph` in `src/planar_graph.jl` wraps a `Graphs.jl` `SimpleGraph` plus rotations.
-- The separator (`src/separator.jl`) follows Lipton–Tarjan: BFS levels on the input graph,
-  middle-band triangulation for cycle candidates, and a refinement loop that separates the
-  largest remaining component. Every result comes from `_split_and_pack`, so the returned
+- The separator (`src/separator.jl`) follows Lipton–Tarjan's proof, with no retries and no
+  refinement loop: BFS levels on the input graph, a virtual star triangulation of the
+  faces, a balanced fundamental cycle from the dual tree, and two levels plus the middle
+  band. Every candidate goes through `_partition` (packing by `_bins`), so the returned
   partition is always valid; only balance and separator size need testing.
 - Tests use `Graphs.jl` primitives as an independent check and a brute-force optimal
   separator (n <= 16 only) as an oracle.
