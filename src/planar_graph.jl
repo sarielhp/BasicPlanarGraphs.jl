@@ -57,7 +57,7 @@ function PlanarGraph(rotation::AbstractVector)
     T = _rotation_eltype(rotation)
     rot = _convert_rotation(rotation, T)
     n = length(rot)
-    adj = [T[] for _ = 1:n]
+    adj = Vector{T}[T[] for _ = 1:n]
     entries = 0
     for v = 1:n
         for w in rot[v]
@@ -75,13 +75,13 @@ end
 # lists are filled unsorted, then transposed, which sorts them. The edges must have
 # `u != w`; a repeated edge is kept once.
 function _simple_graph(::Type{T}, n::Integer, edge_list) where {T<:Integer}
-    unsorted = [T[] for _ = 1:n]
+    unsorted = Vector{T}[T[] for _ = 1:n]
     for (u, w) in edge_list
         u == w && throw(ArgumentError("self-loop at vertex $u"))
         push!(unsorted[u], T(w))
         push!(unsorted[w], T(u))
     end
-    adj = [T[] for _ = 1:n]
+    adj = Vector{T}[T[] for _ = 1:n]
     for v = 1:n, w in unsorted[v]
         list = adj[w]
         (isempty(list) || list[end] != v) && push!(list, T(v))
@@ -301,7 +301,7 @@ end
 _retype(::Type{T}, g::PlanarGraph{T}) where {T<:Integer} = g
 
 function _retype(::Type{T}, g::PlanarGraph) where {T<:Integer}
-    graph = SimpleGraph{T}(ne(g), [T.(list) for list in g.graph.fadjlist])
+    graph = SimpleGraph{T}(ne(g), Vector{T}[T.(list) for list in g.graph.fadjlist])
     return PlanarGraph(graph, g.rotation)
 end
 
