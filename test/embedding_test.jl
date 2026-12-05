@@ -57,6 +57,20 @@
             @test h.graph == expected && ne(h) == ne(g)
             @test all(issorted, h.graph.fadjlist)
         end
+        # A rotation mutated after construction: the dart graph reports what the
+        # general twin matcher reports, and extra rotation lists are ignored.
+        bad = PlanarGraph([[2, 3], [3, 1], [1, 2]])
+        push!(bad.rotation[2], 1)
+        err = try
+            BasicPlanarGraphs.DartGraph(bad)
+        catch e
+            e
+        end
+        @test err == ArgumentError("inconsistent rotation system")
+        long = planar_path(3)
+        push!(long.rotation, [1])
+        d = BasicPlanarGraphs.DartGraph(long)
+        @test d.n == 3 && d.deg == [1, 2, 1] && BasicPlanarGraphs.ndarts(d) == 4
     end
 
     @testset "element type" begin

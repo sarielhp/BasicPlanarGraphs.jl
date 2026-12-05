@@ -289,7 +289,7 @@ end
 # by one with `add_dart!` gives), in arrays of their final size.
 function DartGraph(g::PlanarGraph)
     n = nv(g)
-    deg = Int[length(list) for list in g.rotation]
+    deg = Int[length(g.rotation[v]) for v = 1:n]   # extra lists, if any, are ignored
     first = zeros(Int, n)
     nd = sum(deg; init = 0)
     tail = Vector{Int}(undef, nd)

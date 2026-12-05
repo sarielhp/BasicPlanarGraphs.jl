@@ -431,8 +431,8 @@ end
 # Twins for a graph whose darts leave each vertex in one block (`first[v]` up to
 # `first[v] + deg[v] - 1`): the darts entering each vertex `w` are grouped by one
 # counting sort, and the dart `w -> u` is found by a stamped table of the heads of the
-# block of `w`. Same twins and errors as `_match_pending_twins!`, with `O(n + m)` extra
-# space.
+# block of `w`. Same twins as `_match_pending_twins!`, which also reports any error;
+# `O(n + m)` extra space.
 function _match_block_twins!(h::DartGraph)
     into = _counting_sort(1:ndarts(h), h.head, h.n)
     out_to = zeros(Int, h.n)
@@ -441,17 +441,24 @@ function _match_block_twins!(h::DartGraph)
     for w = 1:h.n
         for d = h.first[w]:(h.first[w]+h.deg[w]-1)
             x = h.head[d]
-            stamp[x] == w && throw(ArgumentError("parallel edges are not supported"))
+            stamp[x] == w && return _twins_by_sorting!(h)
             stamp[x] = w
             out_to[x] = d
         end
         while r < length(into) && h.head[into[r+1]] == w
             e = into[r+=1]
-            stamp[h.tail[e]] == w || throw(ArgumentError("inconsistent rotation system"))
+            stamp[h.tail[e]] == w || return _twins_by_sorting!(h)
             h.twin[e] = out_to[h.tail[e]]
         end
     end
     return h
+end
+
+# A malformed rotation: let the general matcher find the problem, so the error is
+# the one it has always reported.
+function _twins_by_sorting!(h::DartGraph)
+    fill!(h.twin, 0)
+    return _match_pending_twins!(h)
 end
 
 _same_ends(h::DartGraph, d::Integer, e::Integer) =
