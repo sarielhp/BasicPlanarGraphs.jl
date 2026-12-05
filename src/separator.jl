@@ -269,7 +269,8 @@ end
 # (`vc == 0` for the triangles of a star).
 struct _Triangles
     ntri::Int
-    orbits::Vector{Vector{Int}}
+    orbit_darts::Vector{Int}   # the face orbits of `face_orbits`, one after another:
+    orbit_start::Vector{Int}   # face `f` is `orbit_darts[orbit_start[f]:orbit_start[f+1]-1]`
     tbase::Vector{Int}
     dart_tri::Vector{Int}   # the triangle on the left of each dart
     deg::Vector{Int}        # number of triangles at each real vertex
@@ -278,18 +279,44 @@ struct _Triangles
     vc::Vector{Int}
 end
 
+_nfaces(tri::_Triangles) = length(tri.orbit_start) - 1
+_orbit(tri::_Triangles, f::Int) =
+    view(tri.orbit_darts, tri.orbit_start[f]:(tri.orbit_start[f+1]-1))
+
+# The face orbits in the order of `face_orbits`, stored flat.
+function _flat_orbits(dg::DartGraph)
+    darts = Vector{Int}(undef, ndarts(dg))
+    start = Int[1]
+    seen = falses(ndarts(dg))
+    k = 0
+    for d = 1:ndarts(dg)
+        seen[d] && continue
+        x = d
+        while !seen[x]
+            seen[x] = true
+            darts[k+=1] = x
+            x = face_successor(dg, x)
+        end
+        push!(start, k + 1)
+    end
+    return darts, start
+end
+
 function _triangles(dg::DartGraph)
-    orbits, _ = face_orbits(dg)
-    dg.n - nedges(dg) + length(orbits) == 2 || throw(_not_planar_error())
-    tbase = Vector{Int}(undef, length(orbits))
+    darts, start = _flat_orbits(dg)
+    nf = length(start) - 1
+    dg.n - nedges(dg) + nf == 2 || throw(_not_planar_error())
+    tbase = Vector{Int}(undef, nf)
     ntri = 0
-    for (f, orbit) in enumerate(orbits)
+    for f = 1:nf
+        k = start[f+1] - start[f]
         tbase[f] = ntri + 1
-        ntri += length(orbit) == 3 ? 1 : length(orbit)
+        ntri += k == 3 ? 1 : k
     end
     tri = _Triangles(
         ntri,
-        orbits,
+        darts,
+        start,
         tbase,
         zeros(Int, ndarts(dg)),
         zeros(Int, dg.n),
@@ -297,14 +324,14 @@ function _triangles(dg::DartGraph)
         zeros(Int, ntri),
         zeros(Int, ntri),
     )
-    for f in eachindex(orbits)
+    for f = 1:nf
         _fill_face!(tri, dg, f)
     end
     return tri
 end
 
 function _fill_face!(tri::_Triangles, dg::DartGraph, f::Int)
-    orbit = tri.orbits[f]
+    orbit = _orbit(tri, f)
     k = length(orbit)
     k >= 3 || throw(ArgumentError("a face with fewer than three sides"))
     corner(j) = dg.tail[orbit[mod1(j, k)]]
@@ -356,6 +383,9 @@ function _dual_tree(dg::DartGraph, tri::_Triangles, parent_dart::Vector{Int})
     nt = tri.ntri
     dual =
         _Dual(zeros(Int, 3nt), zeros(Int, 3nt), zeros(Int, nt), Int[], Int[], Int[], Int[])
+    for list in (dual.ep, dual.eq, dual.ef, dual.ej)
+        sizehint!(list, max(nt - 1, 0))
+    end
     in_tree = falses(ndarts(dg))
     for d in parent_dart
         d == 0 && continue
@@ -376,7 +406,8 @@ end
 # consecutive triangles of the fan, and their cycle closes through the tree
 # path from the first corner to the corner of that star edge.
 function _link_stars!(dual::_Dual, dg::DartGraph, tri::_Triangles)
-    for (f, orbit) in enumerate(tri.orbits)
+    for f = 1:_nfaces(tri)
+        orbit = _orbit(tri, f)
         length(orbit) == 3 && continue
         first_corner = dg.tail[orbit[1]]
         for j = 2:length(orbit)

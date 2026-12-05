@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Performance
+
+Results are unchanged (170 recorded outputs from about 20 graphs are bit-identical).
+
+- `separator` and `cycle_separator` allocate about half as much memory: 1.4 and
+  1.1 KB per vertex instead of 2.8 and 2.3 KB on a random triangulation with 10^6
+  vertices. They also run faster: 6.0 s instead of 7.6 s, and 3.8 s instead of
+  5.8 s. The changes:
+  - the dart graph of a `PlanarGraph` is built in arrays of their final size, with
+    a linear twin match;
+  - `euler_holds` counts faces without storing them;
+  - face orbits are sized exactly, and stored flat for the separator's triangles;
+  - `cycle_separator` computes the face orbits once instead of three times;
+  - its dual tree uses flat adjacency;
+  - BFS uses its output order as its queue.
+
 ## [0.2.16] - 2026-12-04
 
 ### Documentation

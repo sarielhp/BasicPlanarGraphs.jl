@@ -177,7 +177,7 @@ function _balanced_walk(dg::DartGraph)
     e = _search_edge(search)
     walk = _tree_walk(tree, dual.ep[e], dual.eq[e])
     dual.ef[e] == 0 && return walk
-    return _close_through_face(walk, tri.orbits[dual.ef[e]], dg, dual.ej[e])
+    return _close_through_face(walk, _orbit(tri, dual.ef[e]), dg, dual.ej[e])
 end
 
 # The BFS tree path from `p` to `q`.
@@ -201,7 +201,12 @@ end
 # `walk` runs from corner 1 to corner `j` of the face with the given darts. The
 # star edge of the balanced dual edge is replaced by the shorter boundary arc
 # from corner `j` back to corner 1, unless that leaves fewer than three vertices.
-function _close_through_face(walk::Vector{Int}, orbit::Vector{Int}, dg::DartGraph, j::Int)
+function _close_through_face(
+    walk::Vector{Int},
+    orbit::AbstractVector{Int},
+    dg::DartGraph,
+    j::Int,
+)
     k = length(orbit)
     corner(i) = dg.tail[orbit[i]]
     forward = Int[corner(i) for i = (j+1):k]

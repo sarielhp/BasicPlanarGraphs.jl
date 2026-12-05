@@ -112,7 +112,7 @@ function _cycle_separator(g::DartGraph; delta::Union{Nothing,Int} = nothing)
     if all(orbit -> length(orbit) == 3, orbits)
         step = delta === nothing ? max(1, ceil(Int, sqrt(g.n / 2))) : delta
         step >= 1 || throw(ArgumentError("delta must be positive, got $step"))
-        result = _cycle_in_triangulation(g, step)
+        result = _cycle_in_triangulation(g, step, (orbits, face_of))
         for candidate in (result.cycle, result.fundamental)
             _is_balanced_walk(g, orbits, face_of, candidate) &&
                 return _orient_cycle(g, orbits, face_of, candidate)
@@ -125,10 +125,10 @@ end
 
 # BFS tree of the triangulation, a balanced edge of the dual of the non-tree
 # edges, and the root of the fundamental cycle through that edge.
-function _fundamental_cycle(h::DartGraph)
+function _fundamental_cycle(h::DartGraph, faces = face_orbits(h))
     parent, parent_dart, depth, _ = bfs_tree(h, [1])
     tree = _tree_edges(h, parent_dart)
-    face_parent, face_dart, order = _dual_spanning_tree(h, tree)
+    face_parent, face_dart, order = _dual_spanning_tree(h, tree, faces)
     best = _balanced_dual_dart(face_parent, face_dart, order)
     u = h.tail[best]
     v = h.head[best]
@@ -149,21 +149,35 @@ end
 
 # The dual of the non-tree edges is a spanning tree when the embedding is
 # planar, so no union-find is needed. Returns its parent pointers and a BFS
-# order over the faces.
-function _dual_spanning_tree(h::DartGraph, tree::BitVector)
-    orbits, face_of = face_orbits(h)
+# order over the faces. The dual edges of a face are kept in increasing dart order,
+# in one flat array (`adj[start[f]:start[f+1]-1]`).
+function _dual_spanning_tree(h::DartGraph, tree::BitVector, (orbits, face_of))
     nf = length(orbits)
-    adj = [Tuple{Int,Int}[] for _ = 1:nf]
+    dual_edge(d) = d < h.twin[d] && !tree[d]
+    start = zeros(Int, nf + 1)
     edges = 0
     for d = 1:ndarts(h)
-        (d < h.twin[d] && !tree[d]) || continue
-        f1 = face_of[d]
-        f2 = face_of[h.twin[d]]
-        push!(adj[f1], (f2, d))
-        push!(adj[f2], (f1, d))
+        dual_edge(d) || continue
+        start[face_of[d]+1] += 1
+        start[face_of[h.twin[d]]+1] += 1
         edges += 1
     end
     edges == nf - 1 || throw(_not_planar_error())
+    start[1] = 1
+    for f = 1:nf
+        start[f+1] += start[f]
+    end
+    adj = Vector{Tuple{Int,Int}}(undef, 2 * edges)
+    fill_at = start[1:nf]
+    for d = 1:ndarts(h)
+        dual_edge(d) || continue
+        f1 = face_of[d]
+        f2 = face_of[h.twin[d]]
+        adj[fill_at[f1]] = (f2, d)
+        fill_at[f1] += 1
+        adj[fill_at[f2]] = (f1, d)
+        fill_at[f2] += 1
+    end
 
     face_parent = zeros(Int, nf)
     face_dart = zeros(Int, nf)
@@ -171,7 +185,7 @@ function _dual_spanning_tree(h::DartGraph, tree::BitVector)
     seen = falses(nf)
     seen[1] = true
     for f in order
-        for (g, d) in adj[f]
+        for (g, d) in view(adj, start[f]:(start[f+1]-1))
             seen[g] && continue
             seen[g] = true
             face_parent[g] = f
@@ -358,8 +372,8 @@ end
 
 # --- phase 3: a short cycle from a ladder --------------------------------
 
-function _cycle_in_triangulation(h::DartGraph, step::Int)
-    first = _fundamental_cycle(h)
+function _cycle_in_triangulation(h::DartGraph, step::Int, walks = face_orbits(h))
+    first = _fundamental_cycle(h, walks)
     pu, pv = _tree_paths(first.parent, first.root, first.u, first.v)
     parent, depth = _forced_tree(h, first.root, pu, pv)
     hmax = max(depth[first.u], depth[first.v])
@@ -367,7 +381,7 @@ function _cycle_in_triangulation(h::DartGraph, step::Int)
     length(fundamental) <= 2 * step &&
         return (cycle = fundamental, fundamental = fundamental)
 
-    faces, cycles = _rungs(h, first, parent, depth)
+    faces, cycles = _rungs(h, first, parent, depth, walks)
 
     sums = zeros(Int, step - 1)
     for i0 = 1:(step-1)
@@ -392,9 +406,14 @@ end
 # The filled levels of the faces and the rungs `C_1, ..., C_{hmax-1}` (entry
 # `i + 1` is `C_i`, entry 1 is empty), each traced from the vertex of depth `i` on
 # the tree path to `psi`, which every rung crosses there.
-function _rungs(h::DartGraph, first, parent::Vector{Int}, depth::Vector{Int})
+function _rungs(
+    h::DartGraph,
+    first,
+    parent::Vector{Int},
+    depth::Vector{Int},
+    (orbits, face_of) = face_orbits(h),
+)
     hmax = max(depth[first.u], depth[first.v])
-    orbits, face_of = face_orbits(h)
     levels = _face_levels(h, orbits, depth)
     ends = (
         psi = face_of[_dart_between(h, first.u, first.v)],

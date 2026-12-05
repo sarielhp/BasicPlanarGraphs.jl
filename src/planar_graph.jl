@@ -285,16 +285,34 @@ end
 
 # --- conversions ---------------------------------------------------------
 
+# The darts of `g`, numbered vertex by vertex in rotation order (what adding them one
+# by one with `add_dart!` gives), in arrays of their final size.
 function DartGraph(g::PlanarGraph)
-    dg = DartGraph(nv(g))
-    for v = 1:dg.n
-        anchor = 0
-        for w in g.rotation[v]
-            anchor = add_dart!(dg, v, Int(w), anchor)
+    n = nv(g)
+    deg = Int[length(list) for list in g.rotation]
+    first = zeros(Int, n)
+    nd = sum(deg; init = 0)
+    tail = Vector{Int}(undef, nd)
+    head = Vector{Int}(undef, nd)
+    next_rot = Vector{Int}(undef, nd)
+    prev_rot = Vector{Int}(undef, nd)
+    base = 0
+    for v = 1:n
+        k = deg[v]
+        k == 0 || (first[v] = base + 1)
+        for (i, w) in enumerate(g.rotation[v])
+            (1 <= w <= n) || throw(ArgumentError("vertices out of range: $v, $w"))
+            w == v && throw(ArgumentError("self-loops are not supported"))
+            d = base + i
+            tail[d] = v
+            head[d] = w
+            next_rot[d] = i == k ? base + 1 : d + 1
+            prev_rot[d] = i == 1 ? base + k : d - 1
         end
+        base += k
     end
-    _match_pending_twins!(dg)
-    return dg
+    dg = DartGraph(n, deg, first, tail, head, zeros(Int, nd), next_rot, prev_rot)
+    return _match_block_twins!(dg)
 end
 
 # The embedding of `g` with the vertex type `T`; `g` itself when it has it already.

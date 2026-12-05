@@ -194,11 +194,17 @@ function face_orbits(g::DartGraph)
     orbits = Vector{Vector{Int}}()
     for d = 1:ndarts(g)
         face_of[d] == 0 || continue
-        orbit = Int[]
+        len = 0
         x = d
         while face_of[x] == 0
             face_of[x] = length(orbits) + 1
-            push!(orbit, x)
+            len += 1
+            x = face_successor(g, x)
+        end
+        orbit = Vector{Int}(undef, len)  # the same walk again, into an exact array
+        x = d
+        for i = 1:len
+            orbit[i] = x
             x = face_successor(g, x)
         end
         push!(orbits, orbit)
@@ -240,17 +246,16 @@ function bfs_tree(g::DartGraph, roots; keep = nothing)
     parent = zeros(Int, g.n)
     parent_dart = zeros(Int, g.n)
     depth = fill(-1, g.n)
-    order = Int[]
-    queue = Int[]
+    order = Int[]           # also the queue: vertices are visited in the order found
+    sizehint!(order, g.n)
     for r in roots
         depth[r] == -1 || continue
         depth[r] = 0
-        push!(queue, r)
         push!(order, r)
     end
     head = 1
-    while head <= length(queue)
-        v = queue[head]
+    while head <= length(order)
+        v = order[head]
         head += 1
         for d in incident_darts(g, v)
             w = g.head[d]
@@ -259,7 +264,6 @@ function bfs_tree(g::DartGraph, roots; keep = nothing)
             depth[w] = depth[v] + 1
             parent[w] = v
             parent_dart[w] = d
-            push!(queue, w)
             push!(order, w)
         end
     end
@@ -424,11 +428,37 @@ function _match_pending_twins!(h::DartGraph)
     return h
 end
 
+# Twins for a graph whose darts leave each vertex in one block (`first[v]` up to
+# `first[v] + deg[v] - 1`): the darts entering each vertex `w` are grouped by one
+# counting sort, and the dart `w -> u` is found by a stamped table of the heads of the
+# block of `w`. Same twins and errors as `_match_pending_twins!`, with `O(n + m)` extra
+# space.
+function _match_block_twins!(h::DartGraph)
+    into = _counting_sort(1:ndarts(h), h.head, h.n)
+    out_to = zeros(Int, h.n)
+    stamp = zeros(Int, h.n)
+    r = 0
+    for w = 1:h.n
+        for d = h.first[w]:(h.first[w]+h.deg[w]-1)
+            x = h.head[d]
+            stamp[x] == w && throw(ArgumentError("parallel edges are not supported"))
+            stamp[x] = w
+            out_to[x] = d
+        end
+        while r < length(into) && h.head[into[r+1]] == w
+            e = into[r+=1]
+            stamp[h.tail[e]] == w || throw(ArgumentError("inconsistent rotation system"))
+            h.twin[e] = out_to[h.tail[e]]
+        end
+    end
+    return h
+end
+
 _same_ends(h::DartGraph, d::Integer, e::Integer) =
     h.tail[d] == h.tail[e] && h.head[d] == h.head[e]
 
 # Stable counting sort of `items` by `key[item]`, keys in `1:n`.
-function _counting_sort(items::Vector{Int}, key::Vector{Int}, n::Integer)
+function _counting_sort(items::AbstractVector{Int}, key::Vector{Int}, n::Integer)
     start = zeros(Int, n + 1)
     for x in items
         start[key[x]+1] += 1
@@ -465,9 +495,15 @@ function euler_holds(g::DartGraph)
         edge_count[label[tail(g, d)]] += 1
     end
     face_count = zeros(Int, ncomps)
-    orbits, _ = face_orbits(g)
-    for orbit in orbits
-        face_count[label[tail(g, orbit[1])]] += 1
+    seen = falses(ndarts(g))
+    for d = 1:ndarts(g)
+        seen[d] && continue
+        face_count[label[tail(g, d)]] += 1
+        x = d
+        while !seen[x]
+            seen[x] = true
+            x = face_successor(g, x)
+        end
     end
     return all(c -> _euler_component(vertex_count, edge_count, face_count, c), 1:ncomps)
 end
