@@ -43,6 +43,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     the face walk (quadratic on a star); each rotation is now indexed once.
   - `kuratowski_subgraph` joined the pieces of a smoothed chain by repeated
     concatenation, quadratic in the chain length.
+- Weighted `separator_partition` puts every vertex heavier than `r` into the
+  separator before recursing. Before, each such vertex became the whole separator
+  of its group in turn, one full level apiece (52 s instead of 1.6 s for 60
+  weights `2^0 … 2^59` on a million-vertex grid). The documented time with weights
+  is now `O(n (1 + log(W/r)))`, `W <= n r`. Weighted results can differ from
+  earlier versions; unweighted ones do not.
 - Self-loops are refused with an `ArgumentError` by `is_planar_linear`,
   `planar_embedding`, `planar_blocks`, `kuratowski_subgraph` and `grid_drawing`
   (they used to fail with a `BoundsError`).

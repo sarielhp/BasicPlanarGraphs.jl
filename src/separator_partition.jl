@@ -49,14 +49,18 @@ several components of `g - S`. The result is deterministic and `g` is not
 modified. For `r >= nv(g)` the separator is empty and there is one part.
 
 The running time is `O(n * (1 + log(n/r)))` and the space is `O(n)`, where the
-cost of every conversion, component search and grouping is included. `r` must
+cost of every conversion, component search and grouping is included. (With
+weights it is `O(n * (1 + log(W/r)))`, where `W <= n r` is the total weight of the
+vertices of weight at most `r`; see below.) `r` must
 be at least `1`. With `subgraphs = true` the induced graph of each part is also
 returned, in `O(n)` additional time and space.
 
 With `weights` (one nonnegative integer per vertex, as for [`separator`](@ref)) a part
 is bounded by its total weight: guarantees 2 and 5 read "weight at most `r`" and
 "`k <= 2W/r + 1`" with `W` the total weight, and guarantee 4 is not claimed. A vertex of
-weight above `r` fits in no part and ends in `S`. The separator can be much larger than
+weight above `r` fits in no part and is put in `S` before the recursion starts. Each
+level of the recursion cuts the weight of a group, not necessarily its vertex count,
+to at most two thirds, so there are `O(1 + log(W/r))` levels of `O(n)` work each. The separator can be much larger than
 the bound of 4, since the weight can sit on few vertices and a separator cuts the
 vertex count, not the weight.
 
@@ -77,7 +81,7 @@ function separator_partition(
     n = nv(g)
     w = _vertex_weights(weights, n)
     n == 0 && return SeparatorPartition(Int[], Vector{Int}[], Int[], nothing, nothing)
-    separator, terminals = _recurse(_planar_dart_graph(g), Int(r), w)
+    separator, terminals = _recurse(_light_groups(_planar_dart_graph(g), Int(r), w)...)
     parts = _next_fit(terminals, Int(r), w)
     part_of = zeros(Int, n)
     for (i, part) in enumerate(parts), v in part
@@ -90,14 +94,27 @@ end
 
 # --- the recursion --------------------------------------------------------
 
+# A vertex heavier than `r` fits in no part, so it goes into `S` at once. Without
+# this a single heavy vertex would be the whole separator of its group, and the
+# group would come back with one vertex fewer: one full level per heavy vertex.
+# Afterwards the total weight is at most `n r`, so there are `O(log n)` levels.
+function _light_groups(dg::DartGraph, r::Int, w::Vector{Int})
+    heavy = findall(>(r), w)
+    isempty(heavy) && return dg, r, w, Int[], collect(1:dg.n)
+    light = w .<= r
+    sub, ids = induced(dg, light)
+    return sub, r, w, heavy, ids
+end
+
 # A group is an induced embedded graph together with the original ids of its
 # vertices. A processed group is dropped as soon as its children exist, so the
 # live groups are disjoint and their total size stays `O(n)`. A group is final when
 # its weight is at most `r`.
-function _recurse(dg::DartGraph, r::Int, w::Vector{Int})
-    separator = Int[]
+function _recurse(dg::DartGraph, r::Int, w::Vector{Int}, heavy::Vector{Int}, ids0)
+    separator = copy(heavy)
     terminals = Vector{Vector{Int}}()
-    stack = Tuple{DartGraph,Vector{Int}}[(dg, collect(1:dg.n))]
+    stack = Tuple{DartGraph,Vector{Int}}[]
+    dg.n > 0 && push!(stack, (dg, Vector{Int}(ids0)))
     while !isempty(stack)
         graph, ids = pop!(stack)
         local_w = w[ids]

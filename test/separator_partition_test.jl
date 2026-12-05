@@ -162,6 +162,14 @@ end
         p = separator_partition(g, 60; weights = w)
         check_weighted_partition(g, p, 60, w)
         @test 55 in p.separator
+        # Vertices heavier than r go into S at once: weights 1, 2, 4, ... used to
+        # cost one full separator level per heavy vertex. With them removed the
+        # grid weighs at most r, so nothing else is cut.
+        powers = zeros(Int, 100)
+        powers[1:40] .= 2 .^ (0:39)
+        p = separator_partition(g, 255; weights = powers)
+        check_weighted_partition(g, p, 255, powers)
+        @test sort(p.separator) == findall(>(255), powers)   # the rest weighs 255
         # all weight on one vertex
         z = zeros(Int, 100)
         z[3] = 10

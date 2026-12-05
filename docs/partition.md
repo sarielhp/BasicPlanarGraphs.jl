@@ -62,7 +62,12 @@ at most `r` vertices.
   together, because the first terminal group of the later part did not fit in the
   earlier one; pairing them gives `k <= 2n/r + 1`.
 - **Time.** There are `O(1 + log(n/r))` levels; groups of a level are disjoint, so
-  their induced graphs, separator calls and packing total `O(n)` per level. The
+  their induced graphs, separator calls and packing total `O(n)` per level. With
+  weights, a vertex heavier than `r` goes into `S` before the recursion, and each
+  level cuts the *weight* of a group to two thirds (the vertex count may hardly
+  drop, when one vertex carries a third of the weight), so there are
+  `O(1 + log(W/r))` levels, `W <= n r` the remaining total weight: at most
+  `O(n log n)` in all. The
   conversion from `PlanarGraph`, the induced graphs (`induced` matches twin darts
   with counting sorts) and the final packing are `O(n)`. Total
   `O(n (1 + log(n/r)))`.

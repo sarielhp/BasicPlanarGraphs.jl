@@ -195,8 +195,9 @@ Separator `S` and parts of at most `r` vertices with no edge between two parts;
 `|S| <= 16 nv(g)/sqrt(r)`, at most `2 nv(g)/r + 1` parts, `O(n (1 + log(n/r)))`
 time. Fields `separator`, `parts`, `part_of`, and with `subgraphs = true`
 `local_index` and `graphs`. `r < 1` or a non-planar rotation system is an
-`ArgumentError`. With `weights` (nonnegative integers) parts are bounded by weight; the
-separator bound is then not claimed. See [Separator partition](partition.md).
+`ArgumentError`. With `weights` (nonnegative integers) parts are bounded by weight, vertices
+heavier than `r` go into `S`, the time is `O(n (1 + log(W/r)))` with `W <= n r`
+the total weight of the other vertices, and the separator bound is not claimed. See [Separator partition](partition.md).
 
 ## Coloring
 
