@@ -13,16 +13,19 @@ stays acyclic" becomes "keep the pair if the graph stays planar".
 ## Input and output
 
 - `weights` is a symmetric `n × n` real matrix; entry `(i, j)` is the strength of the
-  pair `{i, j}`. The diagonal is ignored, and every off-diagonal entry must be
-  finite.
+  pair `{i, j}`. The diagonal is ignored; every off-diagonal entry must be finite,
+  and the symmetry exact (`w[i, j] == w[j, i]`, so round a matrix computed in two
+  halves first). Indices are 1-based.
 - `similarity = true` (the default) takes larger weights first, as for correlations;
   `similarity = false` takes smaller ones first, as for distances.
 - The result is a `PlanarGraph{Int}` on the vertices `1:n` with a planar embedding.
   For `n >= 3` it has `3n - 6` edges, so it is a triangulation, and it contains the
   maximum (for distances, minimum) spanning tree. For `n <= 2` it is that tree.
 
-Equal weights are taken in the order of the pairs `(i, j)`, `i < j`, sorted by `j`
-and then by `i`. The result is deterministic.
+Weights are compared in their own type with `<` and `==`: integers above `2^53` or
+rationals that would round to the same `Float64` stay distinct, and `-0.0` equals
+`0.0`. Equal weights are taken in the order of the pairs `(i, j)`, `i < j`, sorted
+by `j` and then by `i`. The result is deterministic.
 
 ```julia
 using Graphs, BasicPlanarGraphs, Statistics
@@ -38,8 +41,8 @@ The PMFG takes the pairs from the strongest to the weakest and keeps each one wh
 addition leaves the graph planar, until it has `3n - 6` edges. Done literally, as in
 `Graphs.planar_maximally_filtered_graph`, that is one planarity test per pair:
 `O(n)` per test, `O(n^3)` in all (or worse, with a quadratic test). `pmfg` returns the
-same graph, which the tests check pair by pair against that definition, but decides
-almost every pair without a test:
+same graph, which the tests check pair by pair against that definition, but on
+real data decides almost every pair without a test:
 
 1. **The spanning tree first.** Every pair that joins two components keeps the graph
    planar, so the greedy order accepts exactly Kruskal's edges.
@@ -72,6 +75,13 @@ There is no worst-case bound better than the definition's `O(n^3)`: the certific
 of step 3 are sufficient conditions, and a pair they miss costs a full test. In any
 case the pairs are sorted, `O(n^2 log n)`, and most of them are read before the graph
 is complete, so `O(n^2)` time and memory is the floor.
+
+The saving depends on the data. Correlations of real measurements are clustered,
+rigid cores form early and certify nearly every rejection (the table below). On
+structureless inputs few cores form: at `n = 400` independent uniform weights still
+need 56,509 full tests out of 76,407 pairs read, and distances along a cycle or a
+grid are similar, so `pmfg` takes about as long as one test per pair (8–9 s), while
+factor-model correlations of the same size need 376 tests (0.17 s against 2.0 s).
 
 Measured on the gene expression data of the example below (the `n` most variable
 probes of GEO series GSE2034, Pearson correlation), with the same graph from all three:

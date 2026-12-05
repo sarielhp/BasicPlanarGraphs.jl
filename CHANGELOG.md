@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `pmfg` compares weights in their own type with `<` and `==`. It used to convert them to `Float64`, so integers above `2^53` (or rationals) that round to the same value were treated as ties and could give the wrong graph. `-0.0` and `0.0` now tie as documented, instead of being ordered. The sort is in place, which halves its peak memory. Offset-indexed matrices are refused.
+
+### Documentation
+
+- `pmfg`: the speed-up depends on the data. It is large on correlations of real, clustered data and small on structureless inputs such as independent uniform weights.
+
 ## [0.3.0] - 2026-12-04
 
 ### Added

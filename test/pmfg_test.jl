@@ -2,16 +2,15 @@
 # per pair (the definition), against Graphs.jl, and its structural guarantees.
 
 # The definition: pairs strongest first, ties by (j, i), each kept when the graph
-# stays planar, until 3n - 6 edges.
+# stays planar, until 3n - 6 edges. Written independently of the package: a stable
+# sort of the pairs, listed by (j, i), on their weights in the input type.
 function pmfg_by_tests(w::AbstractMatrix; similarity::Bool = true)
     n = size(w, 1)
-    pairs = sort!([
-        (similarity ? -Float64(w[i, j]) : Float64(w[i, j]), j, i) for j = 2:n for
-        i = 1:(j-1)
-    ])
+    pairs = [(w[i, j], i, j) for j = 2:n for i = 1:(j-1)]
+    sort!(pairs; by = first, lt = similarity ? (>) : (<), alg = MergeSort)
     g = SimpleGraph(n)
     target = n <= 2 ? n - 1 : 3n - 6
-    for (_, j, i) in pairs
+    for (_, i, j) in pairs
         ne(g) >= target && break
         add_edge!(g, i, j)
         is_planar_linear(g) || rem_edge!(g, i, j)
@@ -67,6 +66,26 @@ end
             @test pmfg(w; similarity = false).graph == pmfg_by_tests(w; similarity = false)
         end
         @test pmfg(ones(30, 30)).graph == pmfg_by_tests(ones(30, 30))
+        # -0.0 and 0.0 are equal weights, so they tie.
+        z = fill(-0.0, 5, 5)
+        z[4, 5] = z[5, 4] = 0.0
+        @test pmfg(z).graph == pmfg_by_tests(z)
+        @test has_edge(pmfg(z), 3, 5) && !has_edge(pmfg(z), 4, 5)
+    end
+
+    @testset "weights are compared in their own type" begin
+        # Distinct weights that are equal as Float64.
+        huge = fill(2^60, 5, 5)
+        huge[4, 5] = huge[5, 4] = 2^60 + 1
+        @test has_edge(pmfg(huge), 4, 5)
+        @test pmfg(huge).graph == pmfg_by_tests(huge)
+        top = fill(typemax(Int), 5, 5)
+        top[4, 5] = top[5, 4] = typemax(Int) - 1
+        @test has_edge(pmfg(top; similarity = false), 4, 5)
+        q = fill(big(1) // 3, 5, 5)
+        q[4, 5] = q[5, 4] = big(1) // 3 + 1 // big(10)^30
+        @test has_edge(pmfg(q), 4, 5)
+        @test pmfg(q).graph == pmfg_by_tests(q)
     end
 
     @testset "agrees with Graphs.jl" begin
@@ -106,5 +125,6 @@ end
         @test_throws ArgumentError pmfg([0.0 1.0; 2.0 0.0])
         @test_throws ArgumentError pmfg([0.0 NaN; NaN 0.0])
         @test_throws ArgumentError pmfg([0.0 Inf; Inf 0.0])
+        @test_throws ArgumentError pmfg([0.0 1.0; 1.0 + eps() 0.0])   # symmetry is exact
     end
 end

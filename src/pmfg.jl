@@ -32,18 +32,23 @@ by the symmetric matrix `weights` (Tumminello, Aste, Di Matteo and Mantegna, PNA
 becomes an edge when the graph stays planar, until there are `3n - 6` edges. With
 `similarity = true` (correlations, say) larger weights are stronger; with
 `similarity = false` (distances) smaller ones are. Equal weights are taken in the
-order of the pairs `(i, j)`, `i < j`, sorted by `j` and then by `i`. The diagonal is
-ignored; the entries must be finite and the matrix symmetric.
+order of the pairs `(i, j)`, `i < j`, sorted by `j` and then by `i`; weights are
+compared in their own type with `<` and `==` (so `-0.0` and `0.0` are equal, and no
+two integers become equal by rounding). The diagonal is ignored; the off-diagonal
+entries must be finite and the matrix exactly symmetric, with 1-based indices.
 
 The result is the same graph as one planarity test per pair gives, returned with a
 planar embedding: a triangulation for `n >= 3`, containing the maximum (or, for
 distances, minimum) spanning tree. `n <= 2` gives that tree.
 
-Almost every pair is decided without a planarity test: pairs whose ends share a face
-of the current embedding are inserted directly, and pairs are rejected by the
+Most pairs are decided without a planarity test: pairs whose ends share a face of
+the current embedding are inserted directly, and pairs are rejected by the
 admissible-face test of rigid (3-connected) subgraphs, whose embeddings are unique.
-On correlation matrices of gene expression data this takes about a second for 1,000
-variables and 20 s for 4,000, where one test per pair takes minutes to hours; the
+How much this saves depends on the data. On correlation matrices of real (clustered)
+data nearly every rejection is certified: gene expression correlations take about a
+second for 1,000 variables and 20 s for 4,000, where one test per pair takes minutes
+to hours. On structureless data (independent uniform weights, or distances along a
+cycle or a grid) few rigid subgraphs form and the time is close to one test per pair; the
 sort of the `n(n-1)/2` pairs and their scan are `O(n^2 log n)` and `O(n^2)` in any
 case, and memory is `O(n^2)`. No worst-case bound better than the `O(n^3)` of one
 test per pair is claimed: the certificates are sufficient conditions.
@@ -69,6 +74,7 @@ function pmfg(weights::AbstractMatrix{<:Real}; similarity::Bool = true)
 end
 
 function _check_weights(w::AbstractMatrix)
+    Base.require_one_based_indexing(w)
     n = size(w, 1)
     size(w, 2) == n || throw(ArgumentError("weights must be a square matrix"))
     for j = 1:n, i = 1:(j-1)
@@ -78,16 +84,22 @@ function _check_weights(w::AbstractMatrix)
     return n
 end
 
-# The pairs i < j as (key, code), strongest first; `code` encodes (i, j) and breaks
-# ties, so the order does not depend on the sorting algorithm.
+# The pairs i < j as (weight, code), strongest first. Weights are compared in their
+# own type, so no two distinct weights become equal by conversion, and with `==`, so
+# -0.0 and 0.0 tie; `code` encodes (i, j), and as the documented tie-break it makes
+# every key distinct, so an in-place unstable sort gives the one order.
 function _pair_order(w::AbstractMatrix, n::Int, similarity::Bool)
-    pairs = Vector{Tuple{Float64,Int}}(undef, n * (n - 1) ÷ 2)
+    pairs = Vector{Tuple{eltype(w),Int}}(undef, n * (n - 1) ÷ 2)
     k = 0
     for j = 2:n, i = 1:(j-1)
-        x = Float64(w[i, j])
-        pairs[k+=1] = (similarity ? -x : x, (j - 1) * n + i)
+        pairs[k+=1] = (w[i, j], (j - 1) * n + i)
     end
-    return sort!(pairs)
+    return similarity ? _sort_pairs!(pairs, >) : _sort_pairs!(pairs, <)
+end
+
+function _sort_pairs!(pairs, stronger::F) where {F}
+    before(a, b) = stronger(a[1], b[1]) || (a[1] == b[1] && a[2] < b[2])
+    return sort!(pairs; lt = before, alg = QuickSort)
 end
 
 _pair_of(code::Int, n::Int) = ((code - 1) % n + 1, (code - 1) ÷ n + 1)
@@ -344,7 +356,7 @@ end
 
 # After the edge uv was added to the graph and its embedding.
 function _update_cores!(st::_PmfgState, u::Int, v::Int)
-    for id in eachindex(st.cores.list)
+    for id in copy(st.cores.order)          # the live cores; merges may kill some
         st.cores.list[id].alive && _update_core!(st, id, u, v)
     end
     _seed_cores!(st, u, v)
