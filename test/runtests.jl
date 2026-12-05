@@ -26,6 +26,7 @@ include("helpers.jl")
     include("kuratowski_test.jl")
     include("positions_test.jl")
     include("svg_test.jl")
+    include("pmfg_test.jl")
 
     @testset "Aqua" begin
         Aqua.test_all(BasicPlanarGraphs)

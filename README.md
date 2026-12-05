@@ -52,6 +52,7 @@ Full documentation lives in [`docs/`](docs/README.md), also published as a
 | [Coloring](docs/coloring.md) | `five_coloring`, a proper 5-coloring of a planar graph, and `is_proper_coloring` |
 | [Separator partition](docs/partition.md) | `separator_partition`, the recursive partition into parts of at most `r` vertices, guarantees and cost |
 | [Cycle separator](docs/cycle_separator.md) | guarantees, the left/right convention, the Har-Peled–Nayyeri phases, lifting to closed walks |
+| [Planar maximally filtered graph](docs/pmfg.md) | `pmfg`, the exact PMFG of a correlation or distance matrix, with very few planarity tests |
 | [Generators and triangulation](docs/generators.md) | `planar_path`, `planar_cycle`, `planar_grid`, `planar_wheel`, `random_triangulation`, `triangulate` |
 | [Graph files](docs/io.md) | the sectioned text format, the writers and readers, what is rejected |
 | [API reference](docs/api.md) | every exported name with signatures, return types, and errors |

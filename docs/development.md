@@ -20,6 +20,7 @@ tools/gate --no-build  # .. without the build step
 | audit | `julia-audit --strict --include-tests src test examples benchmark` | nesting ≤ 4, cognitive complexity ≤ 15, method tiers (80 / 120 lines), file size, argument count, idiom and trap rules |
 | static analysis | `julia-static-analysis src test examples benchmark` | every file parses, JuliaFormatter would change nothing, JET type inference, ExplicitImports |
 | examples | `examples/test_planarity.jl --graph … --sizes 10,all` | the planarity example runs end to end on a 13-vertex wheel written by the gate: read, planarity test, embedding, output, separator, verification |
+| pmfg example | `examples/pmfg_genes.jl --synthetic 60` | the PMFG example runs offline on 60 synthetic variables and matches one planarity test per pair |
 | benchmark | `benchmark/run.jl --quick --reps=1` | the benchmark suites still run (no timing is asserted) |
 | tests | `Pkg.test()` | the suite below, including `Aqua.test_all` |
 | build | `tools/build` | the package still loads |
@@ -83,6 +84,19 @@ The scaling test takes the fastest of five garbage-collected runs. It compares
 `triangulate` on ladders of 5000 and 80 000 columns, and `grid_drawing` and
 `planar_embedding` on 20 000 and 320 000 isolated vertices (a factor of 80 for
 16× the size, which a quadratic algorithm exceeds by far).
+
+## The PMFG example
+
+`examples/pmfg_genes.jl` downloads the GEO gene expression series GSE2034 (about
+14 MB) into the cache, builds the PMFG of the correlations of the most variable
+genes, and compares it with one planarity test per pair up to `--check` genes. See
+[Planar maximally filtered graph](pmfg.md).
+
+```bash
+julia --project=. examples/pmfg_genes.jl                       # 300, 1000, 2000 genes
+julia --project=. examples/pmfg_genes.jl --sizes 4000 --check 0
+julia --project=. examples/pmfg_genes.jl --synthetic 60        # offline
+```
 
 ## The planarity example
 

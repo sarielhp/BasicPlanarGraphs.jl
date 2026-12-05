@@ -30,6 +30,7 @@ const PAGES = [
     "Hierarchy and simplification" => "hierarchy.md",
     "Coloring" => "coloring.md",
     "Separator partition" => "partition.md",
+    "Planar maximally filtered graph" => "pmfg.md",
     "Generators and triangulation" => "generators.md",
     "Graph files" => "io.md",
     "API reference" => "api.md",

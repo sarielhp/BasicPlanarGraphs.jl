@@ -29,6 +29,7 @@ export is_planar, is_planar_linear, planar_embedding
 export five_coloring, is_proper_coloring
 export grid_drawing, GridDrawing, write_svg, embedding_from_positions
 export planar_blocks, BlockDecomposition, kuratowski_subgraph, KuratowskiSubgraph
+export pmfg
 
 # Public API that is not exported: these names are generic enough to clash with
 # other packages, so callers write `BasicPlanarGraphs.width(d)` or import them
@@ -57,5 +58,6 @@ include("blocks.jl")
 include("kuratowski.jl")
 include("positions.jl")
 include("svg.jl")
+include("pmfg.jl")
 
 end

@@ -25,6 +25,7 @@ for what that means in practice.
 | [Hierarchy and simplification](hierarchy.md) | `separator_hierarchy`, `child_containing`, `simplify_embedding`, and `simplify_embedding_sparse`. |
 | [Coloring](coloring.md) | `five_coloring` and `is_proper_coloring`: the method, guarantees, and cost. |
 | [Separator partition](partition.md) | `separator_partition`: the recursive separator partition, its guarantees, and its cost. |
+| [Planar maximally filtered graph](pmfg.md) | `pmfg`: the PMFG of a similarity or distance matrix, computed with very few planarity tests. |
 | [Generators and triangulation](generators.md) | `planar_path`, `planar_cycle`, `planar_grid`, `planar_wheel`, `random_triangulation`, and `triangulate`. |
 | [Graph files](io.md) | The sectioned text format, `write_planar_graph`, `read_planar_graph`, `write_graph`, `read_graph`, and what is rejected. |
 | [API reference](api.md) | Every exported name, with signatures, return types, and errors. |

@@ -279,6 +279,20 @@ repeat vertices and edges. `ArgumentError` when `cycle` is not a closed walk of
 `g` (too short, vertex out of range, two consecutive vertices not adjacent), when
 it crosses itself, or when `g` is disconnected.
 
+## Filtered graphs
+
+### `pmfg(weights; similarity = true) -> PlanarGraph{Int}`
+
+Planar maximally filtered graph of the symmetric matrix `weights`: the pairs `{i, j}`
+from the strongest to the weakest (larger first with `similarity = true`, smaller
+first otherwise; ties by `j`, then `i`), each kept when the graph stays planar,
+until there are `3n - 6` edges. Returns a triangulation with a planar embedding for
+`n >= 3`, the spanning tree for `n <= 2`; it contains the maximum (minimum) spanning
+tree. The same graph as one planarity test per pair, with very few tests (rigid-core
+certificates and insertion into faces). `ArgumentError` for a non-square or
+asymmetric matrix or a non-finite entry. Deterministic. See
+[Planar maximally filtered graph](pmfg.md).
+
 ## Drawing
 
 ### `grid_drawing(g) -> GridDrawing`

@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `pmfg(weights; similarity = true)`: the planar maximally filtered graph
+  (Tumminello et al., 2005) of a symmetric similarity or distance matrix, returned
+  as a triangulation with its embedding. It is the same graph as one planarity
+  test per pair, but almost no pair needs a test:
+  - the spanning tree comes first;
+  - pairs whose ends share a face of the current embedding go into it;
+  - the rest are rejected by rigid 3-connected cores and the admissible-face test
+    of their bridges.
+
+  On gene expression correlations it takes 1.1 s for 1,000 variables (77 s with a
+  test per pair) and 20 s for 4,000. At 500 variables it is 860x faster than
+  `Graphs.planar_maximally_filtered_graph`.
+- `examples/pmfg_genes.jl`: the PMFG of the GEO series GSE2034, checked against the
+  definition; the gate runs it offline on synthetic data.
+
 ### Performance
 
 Results are unchanged (170 recorded outputs from about 20 graphs are bit-identical).

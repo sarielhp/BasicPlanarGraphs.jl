@@ -12,7 +12,8 @@
 #
 #   audit            julia-audit --strict --include-tests src test examples benchmark
 #   static analysis  julia-static-analysis src test examples benchmark  (syntax, format, JET, imports)
-#   examples         examples/test_planarity.jl on a small local graph
+#   examples         examples/test_planarity.jl on a small local graph, and
+#                    examples/pmfg_genes.jl on synthetic data
 #   benchmark        benchmark/run.jl --quick --reps=1 (a smoke run, no timing is asserted)
 #   tests            Pkg.test()             (includes Aqua.test_all)
 #   build            tools/build            (once, after the checks pass)
@@ -75,6 +76,14 @@ def example_command
   ]
 end
 
+# The PMFG example on synthetic data: offline, and checked against the definition.
+def pmfg_example_command
+  [
+    JULIA, "--project=#{PROJECT}", "--startup-file=no",
+    File.join(PROJECT, "examples", "pmfg_genes.jl"), "--synthetic", "60"
+  ]
+end
+
 def benchmark_command
   [
     JULIA, "--project=#{PROJECT}", "--startup-file=no",
@@ -97,6 +106,7 @@ def steps(full:, build:)
       "julia-static-analysis",
     ],
     ["examples", example_command, nil],
+    ["pmfg example", pmfg_example_command, nil],
     ["benchmark", benchmark_command, nil],
     ["tests", julia("using Pkg", "Pkg.test()"), nil],
   ]
