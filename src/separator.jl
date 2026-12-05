@@ -147,7 +147,11 @@ end
 function _root_candidates(dg::DartGraph)
     far = _bfs(dg, 1).order[end]
     mid = _pseudo_center(dg, far)
-    return unique(Int[1, far, mid, _bfs(dg, mid).order[end]])
+    roots = Int[]                   # at most four, in order, without repeats
+    for v in (1, far, mid, _bfs(dg, mid).order[end])
+        v in roots || push!(roots, v)
+    end
+    return roots
 end
 
 # Midpoint of a BFS path that starts at `far`, a farthest vertex: the centroid on

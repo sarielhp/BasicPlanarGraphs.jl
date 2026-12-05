@@ -77,8 +77,20 @@ paper's:
    needed, since the cotree of a spanning tree is a tree); an edge whose removal
    splits it most evenly gives a balanced fundamental cycle.
 2. **Level cycles.** With the two tree paths to the endpoints of that edge forced,
-   every face has a level, and the boundaries between consecutive levels are
-   disjoint nested cycles.
+   every face has a level (the largest depth of its corners). The boundary between
+   the faces of level `<= i` and the others need not be a simple cycle: it can
+   pass a vertex of depth `i` twice, when a pocket of deeper faces touches the rest
+   only at that vertex, or when the shallow faces close around it. The paper's
+   proof that the level cycles are simple (Lemma 3.2(B)) misses this case. The
+   rungs are therefore defined by connectivity across edges: `D_i` is the region
+   of deeper faces that reaches the far end `ψ` of the fundamental cycle through
+   shared edges, `R_i` is everything the root reaches without entering `D_i`
+   (pockets included), and the rung `C_i` is the boundary of `R_i`. Both sides are
+   connected across edges, so `C_i` is a simple cycle; all its vertices have depth
+   `i`, so the rungs are disjoint and nested, and the paper's length argument goes
+   through. Two bucket-queue passes over the faces compute every `R_i` at once, in
+   linear time. A 10-vertex triangulation with a pinched level boundary is in the
+   tests.
 3. **A ladder.** Every `Δ`-th level cycle, `Δ = ceil(sqrt(n/2))`, gives a small
    ladder; the first rung with `1/3..2/3` of the faces on both sides is returned,
    else the pieces of the heavy ring: the ring between two rungs, the disk inside the
@@ -111,8 +123,8 @@ touches the face boundary, and an edge when it runs along it.
 
 Every step is a linear pass over the vertices, darts and faces (or triangles of
 the virtual triangulation): the BFS, the dual tree, the balanced-edge walk
-(at most four visits per triangle, see [Separator](separator.md)), the lifting
-and the final check of the sides. `triangulate` is not called, so the
+(linear in the number of triangles, see [Separator](separator.md)), the filled levels,
+the lifting and the final check of the sides. `triangulate` is not called, so the
 cost of a graph with a huge face is no longer dominated by it. Indicative timings
 on one development machine: `0.02 s` for a `100 x 100` grid, `0.3 s` for a
 `400 x 400` grid, and `0.05 s` for a ladder with `80 000` vertices.

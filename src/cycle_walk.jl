@@ -53,7 +53,11 @@ end
 
 function _is_simple_cycle(g::DartGraph, cyc::AbstractVector{Int})
     length(cyc) >= 3 || return false
-    allunique(cyc) || return false
+    seen = falses(g.n)              # a mark per vertex: no hashing
+    for v in cyc
+        seen[v] && return false
+        seen[v] = true
+    end
     return _cycle_darts(g, cyc) !== nothing
 end
 

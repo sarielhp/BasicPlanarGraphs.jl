@@ -31,6 +31,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   vertex appeared clockwise, against the package convention (counter-clockwise,
   y up). The x coordinates are now reflected, so a drawing shows each rotation in
   its stored order. Coordinates differ from earlier versions.
+- `cycle_separator` could return a cycle of length Θ(n) on a triangulation,
+  against its documented `O(sqrt(n))` (about 157 000 vertices at `n = 2^20` on a
+  stacked family). The boundary between BFS levels can pass a vertex twice, which
+  the Har-Peled–Nayyeri proof of Lemma 3.2(B) does not cover, and the code then
+  fell back to the long fundamental cycle. The rungs are now boundaries of
+  regions connected across edges (two linear bucket-queue passes), which are
+  simple cycles. Results change only where a rung was pinched.
 - Linear time where the documentation promised it but high-degree vertices made
   the code quadratic (found by a complexity review; results are unchanged):
   - `PlanarGraph(rotation)` built its graph with `add_edge!`, inserting into the

@@ -100,6 +100,51 @@ end
         end
     end
 
+    # The BFS level boundaries of a triangulation can pass a vertex twice: here
+    # level 1 traced as [4, 6, 3, 5, 2, 3], since the faces around vertex 8 touch the
+    # rest of the deep region only at vertex 3. The rungs are now the boundaries of
+    # edge-connected regions: simple, all at their depth, disjoint.
+    @testset "pinched level boundaries" begin
+        pinched = PlanarGraph([
+            [4, 10, 6, 3, 5, 2],
+            [1, 5, 8, 3, 4],
+            [2, 8, 5, 1, 6, 7, 4],
+            [3, 7, 9, 6, 10, 1, 2],
+            [1, 3, 8, 2],
+            [1, 10, 4, 9, 7, 3],
+            [4, 3, 6, 9],
+            [3, 2, 5],
+            [6, 4, 7],
+            [1, 4, 6],
+        ])
+        graphs = [pinched]
+        for frac in (0.5, 0.7, 0.75, 0.9), seed = 1:4
+            b = round(Int, frac * 600)
+            push!(graphs, zigzag_blob(600 - b, b; seed))
+        end
+        for g in graphs
+            rungs, depth = separator_rungs(g)
+            used = Set{Int}()
+            for (k, rung) in enumerate(rungs)
+                k == 1 && continue
+                @test allunique(rung) && all(v -> depth[v] == k - 1, rung)
+                @test isdisjoint(used, rung)
+                union!(used, rung)
+            end
+        end
+        @test separator_rungs(pinched)[1][2] == [4, 6, 3]
+        # Long cycles used to come out of these (about 0.15 n at n = 2^20).
+        for frac in (0.7, 0.75, 0.9)
+            n = 2^14
+            b = round(Int, frac * n)
+            g = zigzag_blob(n - b, b)
+            C = cycle_separator(g)
+            inside, outside = cycle_sides(g, C)
+            @test allunique(C) && length(C) <= sqrt(8n) + 6
+            @test 3 * max(length(inside), length(outside)) <= 2n
+        end
+    end
+
     @testset "cycle_sides convention" begin
         g = planar_wheel(10)
         C = cycle_separator(g)

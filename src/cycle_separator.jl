@@ -265,6 +265,70 @@ function _face_levels(h::DartGraph, orbits, depth::Vector{Int})
     return [maximum(depth[h.tail[d]] for d in orbit) for orbit in orbits]
 end
 
+# Filled levels. The boundary between the faces of level `<= i` and the others
+# can pass a vertex of depth `i` twice: a pocket of deeper faces may touch the
+# rest only at a vertex, or the shallow faces may close around a vertex. Then
+# the rung is not a simple cycle (this case is missing from the proof of Lemma
+# 3.2(B) in the paper, which rules out only a repeated vertex of smaller depth).
+# Connectivity is therefore taken across edges only:
+#
+# - `b[f]` is the largest `t` such that a path of edge-adjacent faces of level
+#   `>= t` joins `f` to the face `psi` at the edge `uv`; `D_i = {b > i}` is the
+#   deep region of `psi` at level `i`.
+# - `m[f]` is the smallest `t` such that a path of edge-adjacent faces with
+#   `b <= t` joins `f` to the face `root` at the BFS root; `R_i = {m <= i}` is what
+#   the root reaches without entering `D_i`.
+#
+# `R_i` and its complement are both connected across edges, so their boundary
+# is a simple cycle (cycle-cut duality); its vertices all have depth `i`, so the
+# rungs are disjoint and nested, and the length argument of the paper applies.
+# Edge-adjacent faces have levels, `b` and `m` that differ by at most one, so
+# the rung of level `i` is the set of darts with `m = i` on the left and `m = i
+# + 1` on the right: the test the level cycles used. Both values are bottleneck
+# paths with integer weights, found with bucket queues in linear time.
+function _filled_levels(h::DartGraph, (orbits, face_of), levels::Vector{Int}, ends)
+    neighbours = f -> (face_of[h.twin[d]] for d in orbits[f])
+    b = _bottleneck(neighbours, levels, ends.psi, true)
+    return _bottleneck(neighbours, b, ends.root, false)
+end
+
+# `widest = true`: for every face the largest over paths from `source` of the
+# smallest weight on the path; `false`: the smallest over paths of the largest.
+# Buckets by value, scanned from the top or from the bottom; a face can be queued
+# once per improvement, and every improvement comes from one of its three edges.
+function _bottleneck(neighbours, weight::Vector{Int}, source::Int, widest::Bool)
+    top = maximum(weight)
+    best = fill(widest ? -1 : top + 1, length(weight))
+    buckets = [Int[] for _ = 0:top]
+    best[source] = weight[source]
+    push!(buckets[weight[source]+1], source)
+    state = (best = best, done = falses(length(weight)), weight = weight)
+    rule = widest ? (better = >, combine = min) : (better = <, combine = max)
+    for k in (widest ? (top:-1:0) : (0:top))
+        _drain_bucket!(buckets, k, state, neighbours, rule)
+    end
+    return best
+end
+
+# Settle every face whose value is `k`; the bucket grows while it is scanned.
+function _drain_bucket!(buckets, k::Int, state, neighbours, rule)
+    bucket = buckets[k+1]
+    j = 0
+    while j < length(bucket)
+        j += 1
+        f = bucket[j]
+        (state.done[f] || state.best[f] != k) && continue
+        state.done[f] = true
+        for g in neighbours(f)
+            value = rule.combine(k, state.weight[g])
+            rule.better(value, state.best[g]) || continue
+            state.best[g] = value
+            push!(buckets[value+1], g)
+        end
+    end
+    return nothing
+end
+
 # The faces of the triangulation and their levels, bundled for the phases that
 # need all three.
 struct _FaceLevels
@@ -302,21 +366,7 @@ function _cycle_in_triangulation(h::DartGraph, step::Int)
     length(fundamental) <= 2 * step &&
         return (cycle = fundamental, fundamental = fundamental)
 
-    orbits, face_of = face_orbits(h)
-    faces = _FaceLevels(orbits, face_of, _face_levels(h, orbits, depth))
-    psi = depth[first.u] >= depth[first.v] ? first.u : first.v
-    psi_path = Int[psi]
-    x = psi
-    while x != first.root
-        x = parent[x]
-        push!(psi_path, x)
-    end
-    reverse!(psi_path)
-
-    cycles = Vector{Vector{Int}}(undef, hmax)
-    for i = 0:(hmax-1)
-        cycles[i+1] = i == 0 ? Int[] : _trace_level_cycle(h, faces, i, psi_path[i+1])
-    end
+    faces, cycles = _rungs(h, first, parent, depth)
 
     sums = zeros(Int, step - 1)
     for i0 = 1:(step-1)
@@ -336,6 +386,33 @@ function _cycle_in_triangulation(h::DartGraph, step::Int)
     cycle = _ladder_cycle(h, faces, rungs, fundamental, first.root)
     _is_simple_cycle(h, cycle) || return (cycle = fundamental, fundamental = fundamental)
     return (cycle = cycle, fundamental = fundamental)
+end
+
+# The filled levels of the faces and the rungs `C_1, ..., C_{hmax-1}` (entry
+# `i + 1` is `C_i`, entry 1 is empty), each traced from the vertex of depth `i` on
+# the tree path to `psi`, which every rung crosses there.
+function _rungs(h::DartGraph, first, parent::Vector{Int}, depth::Vector{Int})
+    hmax = max(depth[first.u], depth[first.v])
+    orbits, face_of = face_orbits(h)
+    levels = _face_levels(h, orbits, depth)
+    ends = (
+        psi = face_of[_dart_between(h, first.u, first.v)],
+        root = face_of[darts_of(h, first.root)[1]],
+    )
+    faces = _FaceLevels(orbits, face_of, _filled_levels(h, (orbits, face_of), levels, ends))
+    psi = depth[first.u] >= depth[first.v] ? first.u : first.v
+    psi_path = Int[psi]
+    x = psi
+    while x != first.root
+        x = parent[x]
+        push!(psi_path, x)
+    end
+    reverse!(psi_path)
+    cycles = Vector{Vector{Int}}(undef, hmax)
+    for i = 0:(hmax-1)
+        cycles[i+1] = i == 0 ? Int[] : _trace_level_cycle(h, faces, i, psi_path[i+1])
+    end
+    return faces, cycles
 end
 
 # The short cycle of Section 3.3: a balanced ladder cycle, one of the two

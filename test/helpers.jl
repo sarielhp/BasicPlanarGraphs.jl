@@ -80,3 +80,48 @@ function tube_blob(L, q)
     rot[cap] = [tube_rim(L, q, j) for j = (4q):-1:1]
     return PlanarGraph(rot)
 end
+
+# A triangulated m-cycle with b random vertices stacked into the faces of one side
+# only. Its BFS level boundaries are often pinched (they pass a vertex twice), which
+# made the cycle separator fall back to a cycle of length Θ(n).
+function zigzag_blob(m, b; seed = 1)
+    B = BasicPlanarGraphs
+    rng = Xoshiro(seed)
+    t = triangulate(planar_cycle(m))
+    rot = [Int[Int(w) for w in t.rotation[v]] for v = 1:m]
+    append!(rot, [Int[] for _ = 1:b])
+    dg = B.DartGraph(PlanarGraph(rot))
+    orbits, face_of = B.face_orbits(dg)
+    oncycle(d) =
+        (a = dg.tail[d]; c = dg.head[d]; mod1(a + 1, m) == c || mod1(c + 1, m) == a)
+    d12 = findfirst(d -> dg.tail[d] == 1 && dg.head[d] == 2, 1:B.ndarts(dg))
+    seen = falses(length(orbits))
+    seed_face = face_of[dg.twin[d12]]
+    seen[seed_face] = true
+    queue = [seed_face]
+    for f in queue, d in orbits[f]
+        oncycle(d) && continue
+        h = face_of[dg.twin[d]]
+        seen[h] || (seen[h] = true; push!(queue, h))
+    end
+    faces = [orbits[f] for f in queue]
+    for v = (m+1):(m+b)
+        i = rand(rng, eachindex(faces))
+        face = faces[i]
+        faces[i] = faces[end]
+        pop!(faces)
+        append!(faces, B._split_triangle!(dg, face, v))
+    end
+    return PlanarGraph(dg)
+end
+
+# The rungs of the cycle separator's ladder phase and the BFS depths they use.
+function separator_rungs(g::PlanarGraph)
+    B = BasicPlanarGraphs
+    h = B.DartGraph(g)
+    first = B._fundamental_cycle(h)
+    pu, pv = B._tree_paths(first.parent, first.root, first.u, first.v)
+    parent, depth = B._forced_tree(h, first.root, pu, pv)
+    _, cycles = B._rungs(h, first, parent, depth)
+    return cycles, depth
+end
