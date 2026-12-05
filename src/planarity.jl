@@ -41,6 +41,7 @@ function _flat_graph(graph::SimpleGraph)
     for v = 1:n
         for w_raw in neighbors(graph, v)
             w = Int(w_raw)
+            w == v && throw(ArgumentError("self-loops are not supported (vertex $v)"))
             v < w || continue
             next_id += 1
             pv = pos[v]

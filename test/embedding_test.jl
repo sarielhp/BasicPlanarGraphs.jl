@@ -41,6 +41,22 @@
         @test_throws ArgumentError PlanarGraph(g, [[2, 3], [1], [1]])
         @test_throws ArgumentError PlanarGraph(g, [[2], [1]])
         @test_throws ArgumentError PlanarGraph([[2], [1.5]])
+        # Asymmetric and repeated entries, built without add_edge!.
+        @test_throws ArgumentError PlanarGraph([[2], Int[]])
+        @test_throws ArgumentError PlanarGraph([[2, 2], [1]])
+        @test_throws ArgumentError PlanarGraph([[2, 3], [1, 3], [1]])
+        @test_throws ArgumentError PlanarGraph([Int32[2, 2], Int32[1, 1]])
+        @test_throws ArgumentError PlanarGraph([[1]])
+        # The graph is the one add_edge! would build: sorted lists, one entry per edge.
+        for g in (planar_wheel(9), random_triangulation(60; rng = Xoshiro(4)))
+            r = rotation(g)
+            r[1] = circshift(r[1], 3)
+            h = PlanarGraph(r)
+            expected = SimpleGraph(nv(g))
+            foreach(e -> Graphs.add_edge!(expected, src(e), dst(e)), edges(g))
+            @test h.graph == expected && ne(h) == ne(g)
+            @test all(issorted, h.graph.fadjlist)
+        end
     end
 
     @testset "element type" begin

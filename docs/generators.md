@@ -3,7 +3,7 @@
 Small embedded constructors, mainly for examples, benchmarks and tests, plus the
 operation that turns any embedding into a triangulation. All of them return a
 `PlanarGraph` whose rotation system is a valid planar embedding for the intended
-drawing.
+drawing. Every generator runs in time linear in the size of its output.
 
 ## `planar_path(n)`
 
@@ -83,7 +83,7 @@ triangulate(g) -> PlanarGraph   # or DartGraph for a DartGraph
 ```
 
 Adds edges inside faces until every face is a triangle, preserving the vertex set
-and the embedding, in `O(nv + ne)` time. No edge is added twice, so a simple graph
+and the embedding, in `O(nv + ne)` expected time. No edge is added twice, so a simple graph
 stays simple, and the result is maximal planar (`3n - 6` edges) for a connected
 graph with at least three vertices. Bridges and cut vertices are handled: a face
 boundary that repeats a vertex is cut at every repeat first.

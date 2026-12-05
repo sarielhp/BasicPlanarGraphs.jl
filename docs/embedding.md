@@ -87,8 +87,11 @@ is again a planar embedding. Vertex numbers never change.
 | `contract_edge!(g, u, v)` | merges `v` into `u`: the neighbours of `v` take the place of `v` in the rotation of `u`; a common neighbour would get two parallel edges, one is dropped. `v` stays as an isolated vertex. |
 | `add_edge_in_face!(g, u, v; after_u, after_v)` | adds `uv` into the corner after the neighbour `after_u` at `u` and after `after_v` at `v`; both corners must lie on one face, which is checked by walking it; when `u` and `v` are in different components any corners do and the edge joins them. |
 
-Each costs `O(degree)` of the vertices it touches, plus a scan of the rotation of each
-neighbour of `v` for a contraction and a walk along the face for an insertion.
+A deletion costs `O(deg(u) + deg(v))`. A contraction costs `O(deg(u) + deg(v))` in
+expectation (a hash set holds the common neighbours) plus a scan of the rotation of
+each neighbour of `v`. An insertion walks the face: its expected cost is the length
+of the face plus the degrees of the distinct vertices on it, since the rotation of a
+vertex is indexed once, the first time the walk reaches it.
 The tests compare against plain edge-list contraction, and try every pair of corners
 of small graphs, accepting exactly those that keep Euler's formula.
 
@@ -250,5 +253,8 @@ a slanted ladder where rungs are blocked), and checks existing edges in a
 hash set (`O(1)` expected per lookup); see
 [Generators and triangulation](generators.md#triangulation).
 
-Validation marks the neighbours of each vertex with a stamp and consumes the
-rotation entries, so construction is linear.
+`PlanarGraph(rotation)` builds the adjacency lists by appending `v` to the list of
+each of its neighbours for `v = 1, 2, …`, which leaves every list sorted without a
+sort or an insertion into the middle of a list. Validation marks the neighbours of
+each vertex with a stamp and consumes the rotation entries. Construction is
+therefore linear for every rotation, in label order or not.

@@ -31,6 +31,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   vertex appeared clockwise, against the package convention (counter-clockwise,
   y up). The x coordinates are now reflected, so a drawing shows each rotation in
   its stored order. Coordinates differ from earlier versions.
+- Linear time where the documentation promised it but high-degree vertices made
+  the code quadratic (found by a complexity review; results are unchanged):
+  - `PlanarGraph(rotation)` built its graph with `add_edge!`, inserting into the
+    middle of sorted adjacency lists: Θ(Δ²) for a rotation not in label order. It
+    now builds the lists in one pass. This also fixes `dual`,
+    `triangulate(::PlanarGraph)`, `planar_blocks`, `read_planar_graph` and
+    `read_graph` (whose unsorted edge lists had the same problem).
+  - `contract_edge!` updated the adjacency edge by edge; it now merges the lists.
+  - `add_edge_in_face!` scanned the whole rotation of a vertex at every visit of
+    the face walk (quadratic on a star); each rotation is now indexed once.
+  - `kuratowski_subgraph` joined the pieces of a smoothed chain by repeated
+    concatenation, quadratic in the chain length.
+- Self-loops are refused with an `ArgumentError` by `is_planar_linear`,
+  `planar_embedding`, `planar_blocks`, `kuratowski_subgraph` and `grid_drawing`
+  (they used to fail with a `BoundsError`).
+- `write_svg` accepts a `GridDrawing` as positions, and prints huge finite
+  coordinates instead of failing with an `InexactError`; without positions it is
+  defined for `PlanarGraph` and `SimpleGraph` only.
 
 ## [0.2.14] - 2026-12-04
 

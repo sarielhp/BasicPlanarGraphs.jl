@@ -201,4 +201,12 @@ end
         end
         @test err isa ArgumentError && occursin("has no rotation line", err.msg)
     end
+
+    @testset "edges in any order" begin
+        g = random_triangulation(200; rng = Xoshiro(9)).graph
+        lines = shuffle(Xoshiro(1), ["$(src(e)) $(dst(e))" for e in edges(g)])
+        text = "vertices 200\nedges\n" * join(lines, "\n") * "\nend\n"
+        h = read_graph(IOBuffer(text))
+        @test h == g && all(issorted, h.fadjlist)
+    end
 end

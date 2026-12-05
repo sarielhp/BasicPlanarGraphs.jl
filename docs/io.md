@@ -98,6 +98,11 @@ violates Euler's formula is stored as written, and
 [`is_planar_embedding`](api.md) reports it. Use
 [`planar_embedding`](planarity.md) to recompute one.
 
+## Cost
+
+Reading and writing take time and memory linear in the size of the file, whatever
+the order of the edge lines and of the rotation entries.
+
 ## Round trip
 
 Writing a `PlanarGraph` and reading it back returns an equal graph, rotation

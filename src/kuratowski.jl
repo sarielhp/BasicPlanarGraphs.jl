@@ -109,11 +109,7 @@ function _planar_edges!(t::_EdgeSetTester, edge_iter)
     for (u, v) in edge_iter
         push!(relabelled, (_label!(t, u, count), _label!(t, v, count)))
     end
-    graph = SimpleGraph(count[])
-    for (u, v) in relabelled
-        Graphs.add_edge!(graph, u, v)
-    end
-    return is_planar_linear(graph)
+    return is_planar_linear(_simple_graph(Int, count[], relabelled))
 end
 
 # Smallest `j` with `edges[1:j]` non-planar; all of `edges` must be non-planar.
@@ -174,7 +170,7 @@ function _smooth(set::_ChainSet, flat::_FlatGraph, chain_of::Vector{Int})
         last == b && continue
         k = get!(index_of, key) do
             push!(ends, key)
-            push!(paths, reduce(vcat, (set.paths[chain_of[c]] for c in chains)))
+            push!(paths, reduce(vcat, [set.paths[chain_of[c]] for c in chains]))
             length(paths)
         end
         any(c -> chain_of[c] == set.required, chains) && (required = k)
@@ -205,11 +201,7 @@ function _other_live_slot(flat::_FlatGraph, chain_of, w::Int, e::Int)
 end
 
 function _edges_graph(edge_list::Vector{Tuple{Int,Int}})
-    graph = SimpleGraph(maximum(max(u, v) for (u, v) in edge_list))
-    for (u, v) in edge_list
-        Graphs.add_edge!(graph, u, v)
-    end
-    return graph
+    return _simple_graph(Int, maximum(max(u, v) for (u, v) in edge_list), edge_list)
 end
 
 # Chunk deletion with halving chunk size, reducing after every pass that removed

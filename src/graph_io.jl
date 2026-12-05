@@ -340,11 +340,8 @@ function read_graph(
     if !parsed.has_edges && parsed.rotation !== nothing
         return PlanarGraph(parsed.rotation).graph
     end
-    graph = SimpleGraph(parsed.n)
-    for (u, w) in parsed.edges
-        Graphs.add_edge!(graph, u, w)
-    end
-    return graph
+    # The parser has refused self-loops and repeated edges already.
+    return _simple_graph(Int, parsed.n, parsed.edges)
 end
 
 function read_graph(path::AbstractString; max_vertices::Integer = DEFAULT_MAX_VERTICES)

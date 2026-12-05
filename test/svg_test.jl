@@ -44,6 +44,10 @@ count_tag(svg, tag) = count(line -> occursin("<$tag ", line), split(svg, '\n'))
         svg = svg_of(path_graph(2), [(0, 0), (1, 0)]; stroke = "a\"b<c", fill = "red")
         @test occursin("stroke=\"a&quot;b&lt;c\"", svg) && occursin("fill=\"red\"", svg)
         @test count_tag(svg_of(SimpleGraph(0), Tuple{Int,Int}[]), "line") == 0
+        # A GridDrawing serves as positions; huge finite coordinates still print.
+        d = grid_drawing(planar_wheel(5))
+        @test svg_of(planar_wheel(5), d) == svg_of(planar_wheel(5))
+        @test occursin("e20", svg_of(path_graph(2), [(0, 0), (1e19, 0)]))
     end
 
     @testset "errors" begin
@@ -53,5 +57,6 @@ count_tag(svg, tag) = count(line -> occursin("<$tag ", line), split(svg, '\n'))
         @test_throws ArgumentError svg_of(g, [(0, 0), (1, 0), (2, 0)]; radius = -1)
         @test_throws ArgumentError svg_of(g, [(0, 0), (Inf, 0), (2, 0)])
         @test_throws ArgumentError svg_of(complete_graph(5))
+        @test_throws MethodError svg_of(DiGraph(3))
     end
 end

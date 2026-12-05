@@ -40,6 +40,14 @@ function random_graph(n::Integer, p::Float64, rng)
 end
 
 @testset "planarity" begin
+    @testset "self-loops are refused" begin
+        g = path_graph(3)
+        add_edge!(g, 2, 2)
+        for f in (is_planar_linear, planar_embedding, planar_blocks, kuratowski_subgraph)
+            @test_throws ArgumentError f(g)
+        end
+    end
+
     @testset "planar graphs are accepted" begin
         planar = [
             SimpleGraph(0),

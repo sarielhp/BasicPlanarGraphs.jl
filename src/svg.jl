@@ -24,8 +24,10 @@ Keywords:
 - `labels = false`: write each vertex number next to its disc.
 - `stroke = "black"`, `fill = "black"`: edge and vertex colours.
 
-`g` may be a `PlanarGraph` or a `SimpleGraph`. An `ArgumentError` is thrown when
-`length(positions) != nv(g)` or a keyword is out of range.
+`positions` may also be a [`GridDrawing`](@ref). Without positions `g` must be a
+`PlanarGraph` or a `SimpleGraph`; with them, any graph whose `edges` are to be
+drawn. An `ArgumentError` is thrown when `length(positions) != nv(g)`, a
+coordinate is not finite, or a keyword is out of range.
 
 ```julia
 g = planar_wheel(8)
@@ -40,8 +42,12 @@ function write_svg(file::AbstractString, g::AbstractGraph, args...; kwargs...)
     return nothing
 end
 
-function write_svg(io::IO, g::AbstractGraph; kwargs...)
+function write_svg(io::IO, g::Union{PlanarGraph,SimpleGraph}; kwargs...)
     return write_svg(io, g, coordinates(grid_drawing(g)); kwargs...)
+end
+
+function write_svg(io::IO, g::AbstractGraph, d::GridDrawing; kwargs...)
+    return write_svg(io, g, coordinates(d); kwargs...)
 end
 
 # The keywords of `write_svg`, with their defaults.
@@ -99,7 +105,9 @@ _svg_y(f::_SvgFrame, p) = (f.ymax - p[2]) * f.scale + f.margin
 # Short decimal text: integers without a fractional part, others to 3 places.
 function _svg_num(x::Real)
     r = round(x; digits = 3)
-    return isinteger(r) ? string(Int(r)) : string(r)
+    # Whole numbers print without ".0"; beyond 2^53 a Float64 has no fractional
+    # part anyway, and `Int` could not hold it.
+    return isinteger(r) && abs(r) <= 2.0^53 ? string(Int(r)) : string(r)
 end
 
 function _svg_header(io::IO, f::_SvgFrame)

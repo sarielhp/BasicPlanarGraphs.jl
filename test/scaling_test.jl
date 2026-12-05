@@ -40,4 +40,39 @@ measure(g) = fastest(separator, g)
     for f in (grid_drawing, planar_embedding)
         @test fastest(f, isolated_large) <= 80 * fastest(f, isolated_small) + 0.05
     end
+
+    # High-degree vertices whose rotation is not in label order used to be
+    # quadratic: building the graph inserted into the middle of sorted lists
+    # (PlanarGraph from rotations, dual, planar_blocks, read_graph, contraction),
+    # and a face walk scanned the whole rotation of the centre at every visit.
+    shifted(n) = (r = rotation(planar_wheel(n)); r[1] = circshift(r[1], n ÷ 2); r)
+    small, large = shifted(8_000), shifted(128_000)
+    @test fastest(PlanarGraph, large) <= 80 * fastest(PlanarGraph, small) + 0.05
+    for f in (planar_blocks, dual)
+        @test fastest(f, PlanarGraph(large)) <= 80 * fastest(f, PlanarGraph(small)) + 0.05
+    end
+    contract(r) = contract_edge!(PlanarGraph(r), 1, r[1][1])
+    @test fastest(contract, large) <= 80 * fastest(contract, small) + 0.05
+    star(n) = vcat([collect(2:n)], [[1] for _ = 2:n])
+    leaves(r) = add_edge_in_face!(PlanarGraph(r), 2, 3)
+    @test fastest(leaves, star(128_000)) <= 80 * fastest(leaves, star(8_000)) + 0.05
+
+    # A subdivided chain inside the Kuratowski subgraph used to be quadratic in its
+    # length (the pieces of a chain were joined by repeated concatenation).
+    function subdivided_k5(len)
+        g = SimpleGraph(5)
+        for e in edges(complete_graph(5))
+            prev = src(e)
+            for _ = 1:(len-1)
+                add_vertex!(g)
+                add_edge!(g, prev, nv(g))
+                prev = nv(g)
+            end
+            add_edge!(g, prev, dst(e))
+        end
+        return g
+    end
+    k_small, k_large = subdivided_k5(1_000), subdivided_k5(16_000)
+    @test fastest(kuratowski_subgraph, k_large; repeats = 2) <=
+          80 * fastest(kuratowski_subgraph, k_small; repeats = 2) + 0.05
 end

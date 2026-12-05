@@ -47,19 +47,46 @@ function PlanarGraph(graph::SimpleGraph{T}, rotation::AbstractVector) where {T<:
     return PlanarGraph{T}(copy(graph), _convert_rotation(rotation, T))
 end
 
+# The graph is built in O(n + m): appending `v` to the list of every neighbour `w`,
+# for `v = 1, 2, ...`, leaves every adjacency list sorted, which is what
+# `SimpleGraph` keeps. (Adding the edges one by one would insert into the middle
+# of sorted lists, Θ(deg²) per vertex for a rotation not in label order.)
+# `_check_rotation` then requires `rotation[v]` to be a permutation of the list of
+# `v`, which rules out repeated entries and makes the lists symmetric.
 function PlanarGraph(rotation::AbstractVector)
     T = _rotation_eltype(rotation)
-    n = length(rotation)
-    graph = SimpleGraph{T}(n)
+    rot = _convert_rotation(rotation, T)
+    n = length(rot)
+    adj = [T[] for _ = 1:n]
+    entries = 0
     for v = 1:n
-        for w in rotation[v]
+        for w in rot[v]
             (1 <= w <= n) ||
                 throw(ArgumentError("neighbour $w of vertex $v is out of range"))
             w == v && throw(ArgumentError("vertex $v lists itself as a neighbour"))
-            Graphs.add_edge!(graph, T(min(v, w)), T(max(v, w)))
+            push!(adj[w], T(v))
+            entries += 1
         end
     end
-    return PlanarGraph(graph, rotation)
+    return PlanarGraph{T}(SimpleGraph{T}(entries ÷ 2, adj), rot)
+end
+
+# A simple graph on `n` vertices from a list of edges `(u, w)`, in O(n + m): the
+# lists are filled unsorted, then transposed, which sorts them. The edges must have
+# `u != w`; a repeated edge is kept once.
+function _simple_graph(::Type{T}, n::Integer, edge_list) where {T<:Integer}
+    unsorted = [T[] for _ = 1:n]
+    for (u, w) in edge_list
+        u == w && throw(ArgumentError("self-loop at vertex $u"))
+        push!(unsorted[u], T(w))
+        push!(unsorted[w], T(u))
+    end
+    adj = [T[] for _ = 1:n]
+    for v = 1:n, w in unsorted[v]
+        list = adj[w]
+        (isempty(list) || list[end] != v) && push!(list, T(v))
+    end
+    return SimpleGraph{T}(sum(length, adj; init = 0) ÷ 2, adj)
 end
 
 """    planar_graph(args...) = PlanarGraph(args...)"""
@@ -274,21 +301,21 @@ end
 _retype(::Type{T}, g::PlanarGraph{T}) where {T<:Integer} = g
 
 function _retype(::Type{T}, g::PlanarGraph) where {T<:Integer}
-    graph = SimpleGraph{T}(nv(g))
-    for e in edges(g.graph)
-        Graphs.add_edge!(graph, T(src(e)), T(dst(e)))
-    end
+    graph = SimpleGraph{T}(ne(g), [T.(list) for list in g.graph.fadjlist])
     return PlanarGraph(graph, g.rotation)
 end
 
 function PlanarGraph(dg::DartGraph)
     rot = rotation_lists(dg)
-    for v = 1:dg.n
-        length(unique(rot[v])) == length(rot[v]) || throw(
+    # Parallel edges show up as a repeated neighbour; stamps find one in O(n + m).
+    last_seen = zeros(Int, dg.n)
+    for v = 1:dg.n, w in rot[v]
+        last_seen[w] == v && throw(
             ArgumentError(
                 "embedded graph has parallel edges; it is not a simple PlanarGraph",
             ),
         )
+        last_seen[w] = v
     end
     return PlanarGraph(rot)
 end

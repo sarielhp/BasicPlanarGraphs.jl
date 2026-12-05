@@ -46,8 +46,8 @@ the position `v` held in the embedding, and `v` is left isolated (it keeps its
 number). A neighbour of both `u` and `v` would get two parallel edges to `u`; one
 of them is dropped, so the graph stays simple and the embedding stays planar (the
 triangle `uvw` of a triangulation disappears: three edges fewer in all). Throws an
-`ArgumentError` when `uv` is not an edge. The cost is `O(deg(u) + deg(v))` plus a
-scan of the rotation of every neighbour of `v`.
+`ArgumentError` when `uv` is not an edge. The expected cost is `O(deg(u) + deg(v))`
+plus a scan of the rotation of every neighbour of `v`.
 
 ```julia
 g = planar_wheel(6)
@@ -65,8 +65,34 @@ function contract_edge!(g::PlanarGraph{T}, u::Integer, v::Integer) where {T}
     end
     g.rotation[u] = vcat(around_u, T[w for w in around_v if !(w in shared)])
     g.rotation[v] = T[]
-    Graphs.rem_edge!(g.graph, u, v)
+    _merge_adjacency!(g.graph, T(u), T(v), shared)
     return g
+end
+
+# The adjacency lists after the contraction, in O(deg(u) + deg(v)): the list of
+# `u` becomes the sorted merge of its old list and the unshared neighbours of `v`,
+# both without the edge `uv`, and `v` is left with none. (Edge by edge, every
+# `add_edge!` would insert into the middle of the list of `u`.)
+function _merge_adjacency!(graph::SimpleGraph{T}, u::T, v::T, shared) where {T}
+    old_u = graph.fadjlist[u]
+    from_v = T[w for w in graph.fadjlist[v] if w != u && !(w in shared)]
+    merged = Vector{T}(undef, length(old_u) - 1 + length(from_v))
+    i, j, k = 1, 1, 0
+    while i <= length(old_u) || j <= length(from_v)
+        if i <= length(old_u) && old_u[i] == v
+            i += 1
+        elseif j > length(from_v) || (i <= length(old_u) && old_u[i] < from_v[j])
+            merged[k+=1] = old_u[i]
+            i += 1
+        else
+            merged[k+=1] = from_v[j]
+            j += 1
+        end
+    end
+    graph.fadjlist[u] = merged
+    graph.ne -= 1 + length(shared)
+    graph.fadjlist[v] = T[]
+    return nothing
 end
 
 # The entries of `r` that follow `x` cyclically, without `x`.
@@ -81,8 +107,11 @@ function _hand_over!(g::PlanarGraph{T}, w::T, u::T, v::T, shared::Bool) where {T
     w == u && return nothing
     r = g.rotation[w]
     shared ? _remove_entry!(r, v) : (r[findfirst(==(v), r)::Int] = u)
-    Graphs.rem_edge!(g.graph, v, w)
-    Graphs.add_edge!(g.graph, u, w)
+    # In the sorted list of `w`, `v` is dropped and (unless shared) `u` added:
+    # O(deg(w)), like the scan of its rotation above.
+    list = g.graph.fadjlist[w]
+    deleteat!(list, searchsortedfirst(list, v))
+    shared || insert!(list, searchsortedfirst(list, u), u)
     return nothing
 end
 
@@ -94,7 +123,8 @@ Add the edge `uv` inside a face. At `u` the new edge goes right after the neighb
 `after_u` and the next neighbour; `after_v` does the same at `v`. A vertex of degree
 0 needs no corner and one of degree 1 has only one; a larger degree requires it.
 The two corners must lie on one face, which is checked by walking that face (the
-cost is the sum of the degrees along it). An endpoint of degree 0 can go into any
+expected cost is the length of the face plus the sum of the degrees of the distinct
+vertices on it). An endpoint of degree 0 can go into any
 face. When the corners are on no common face, `u` and `v` may still lie in different
 components; the edge then joins them (any two corners are fine), which costs one
 search from `u`, `O(n + m)`, to find out.
@@ -155,10 +185,11 @@ function _share_face(g::PlanarGraph, (u, pu), (v, pv))
     (pu == 0 || pv == 0) && return true
     first = (u, g.rotation[u][pu])
     target = (v, g.rotation[v][pv])
+    positions = Dict{eltype(g),Dict{eltype(g),Int}}()
     dart = first
     while true
         dart == target && return true
-        dart = _next_on_face(g, dart)
+        dart = _next_on_face(g, dart, positions)
         dart == first && return false
     end
 end
@@ -180,8 +211,14 @@ function _connected(g::PlanarGraph, u::Integer, v::Integer)
     return false
 end
 
-function _next_on_face(g::PlanarGraph, (x, y))
+# `positions[y]` maps each neighbour of `y` to its place in the rotation of `y`; it is
+# built the first time the walk reaches `y`, so a face that passes a vertex many
+# times (the centre of a star) pays for its rotation once.
+function _next_on_face(g::PlanarGraph, (x, y), positions)
     r = g.rotation[y]
-    i = findfirst(==(x), r)::Int
+    index = get!(positions, y) do
+        Dict(w => i for (i, w) in enumerate(r))
+    end
+    i = index[x]
     return (y, r[mod1(i - 1, length(r))])
 end
