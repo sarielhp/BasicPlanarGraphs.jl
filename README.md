@@ -12,8 +12,10 @@ A Julia library for planar graphs with a combinatorial embedding, built on
 
 1. **Embedded planar graphs**: `PlanarGraph`, rotation systems, faces, duals and
    embedding-preserving edits ([Embedding](docs/embedding.md)).
-2. **Linear-time planarity testing and embedding** with the Left-Right test, fine on
-   a million-vertex road network ([Planarity](docs/planarity.md)).
+2. **Linear-time planarity testing and embedding** with the Left-Right test:
+   `is_planar_linear` is `O(n + m)` and iterative — fine on a million-vertex
+   road network — whereas `Graphs.is_planar` is quadratic and recursive,
+   overflowing the stack on large paths ([Planarity](docs/planarity.md)).
 3. **Non-planarity certificates**: a minimal `K5` or `K3,3` subdivision
    ([Planarity](docs/planarity.md)).
 4. **Lipton–Tarjan planar separator**, weighted or not, in `O(n)` time with at most
@@ -24,12 +26,17 @@ A Julia library for planar graphs with a combinatorial embedding, built on
    ([Partition](docs/partition.md), [r-division](docs/r_division.md),
    [Hierarchy](docs/hierarchy.md)).
 7. **Planar maximally filtered graph** (PMFG) of a correlation matrix: exact, and
-   hundreds of times faster than one planarity test per pair ([PMFG](docs/pmfg.md)).
+   orders of magnitude faster on real data than `Graphs.jl` (~860× faster at
+   `n = 500` on gene expression correlations) or one linear planarity test per
+   pair ([PMFG](docs/pmfg.md)).
 8. **Straight-line grid drawings** on an `O(n) × O(n)` grid, with SVG output
    ([Grid drawing](docs/drawing.md)).
 9. **Five-coloring** of planar graphs ([Coloring](docs/coloring.md)).
 10. **Triangulation, generators and a text file format** for graphs and embeddings
     ([Generators](docs/generators.md), [Graph files](docs/io.md)).
+
+Except for planarity testing and PMFG, none of these features are available in
+`Graphs.jl`.
 
 ## Installation
 
